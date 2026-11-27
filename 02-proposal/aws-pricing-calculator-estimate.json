@@ -1,0 +1,130 @@
+{
+	"Name": "Project F - AWS Infrastructure Estimate",
+	"Total Cost": {
+		"monthly": "64.26",
+		"upfront": "0.00",
+		"12 months": "771.12"
+	},
+	"Metadata": {
+		"Currency": "USD",
+		"Locale": "en_US",
+		"Created On": "14:51:21 27/11/2026",
+		"Legal Disclaimer": "AWS Pricing Calculator provides only an estimate of your AWS fees and doesn't include any taxes that might apply. Your actual fees depend on a variety of factors, including your actual usage of AWS services.",
+		"Share Url": "https://calculator.aws/#/estimate?id=5f31132131ca3ccb257bf37bbab7d31781dd96cf"
+	},
+	"Groups": {
+		"Services": [
+			{
+				"Service Name": "AWS Fargate",
+				"Region": "Asia Pacific (Singapore)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "13.27",
+					"upfront": "0.00",
+					"12 months": "159.24"
+				},
+				"Properties": {
+					"Operating system": "Linux",
+					"CPU Architecture": "x86",
+					"Average duration": "730 hours",
+					"Number of tasks or pods": "1 per month",
+					"Amount of ephemeral storage allocated for Amazon ECS": "20 GB"
+				}
+			},
+			{
+				"Service Name": "Application Load Balancer",
+				"Region": "Asia Pacific (Singapore)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "18.63",
+					"upfront": "0.00",
+					"12 months": "223.56"
+				},
+				"Properties": {
+					"Number of Application Load Balancers": "1"
+				}
+			},
+			{
+				"Service Name": "Amazon RDS for PostgreSQL",
+				"Region": "Asia Pacific (Singapore)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "21.01",
+					"upfront": "0.00",
+					"12 months": "252.12"
+				},
+				"Properties": {
+					"Storage amount": "20 GB",
+					"Storage volume": "General Purpose SSD (gp2)",
+					"Nodes": "1",
+					"Instance Type": "db.t4g.micro",
+					"Utilization (On-Demand only)": "100 %Utilized/Month",
+					"Deployment Option": "Single-AZ",
+					"Pricing Model": "OnDemand",
+					"Additional backup storage": "0 GB"
+				}
+			},
+			{
+				"Service Name": "S3 Standard",
+				"Region": "Asia Pacific (Singapore)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "0.57",
+					"upfront": "0.00",
+					"12 months": "6.84"
+				},
+				"Properties": {
+					"S3 Standard storage": "20 GB per month",
+					"PUT, COPY, POST, LIST requests to S3 Standard": "10000",
+					"GET, SELECT, and all other requests from S3 Standard": "50000",
+					"Data returned by S3 Select": "0 GB per month",
+					"Data scanned by S3 Select": "0 GB per month"
+				}
+			},
+			{
+				"Service Name": "Data Transfer",
+				"Region": "Asia Pacific (Singapore)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "0.60",
+					"upfront": "0.00",
+					"12 months": "7.20"
+				},
+				"Properties": {
+					"DT Inbound: Internet": "5 GB per month",
+					"DT Outbound: Internet": "5 GB per month"
+				}
+			},
+			{
+				"Service Name": "Amazon CloudFront",
+				"Region": "Asia Pacific (Singapore)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "0.06",
+					"upfront": "0.00",
+					"12 months": "0.72"
+				},
+				"Properties": {
+					"Data transfer out to origin": "1 GB per month",
+					"Number of requests (HTTPS)": "0 per month",
+					"Data transfer out to internet": "0 GB per month"
+				}
+			},
+			{
+				"Service Name": "AWS Web Application Firewall (WAF)",
+				"Region": "Asia Pacific (Singapore)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "10.12",
+					"upfront": "0.00",
+					"12 months": "121.44"
+				},
+				"Properties": {
+					"Number of Web Access Control Lists (Web ACLs) utilized": "1 per month",
+					"Number of Rules added per Web ACL": "1 per month",
+					"Number of Managed Rule Groups per Web ACL": "4 per month"
+				}
+			}
+		]
+	}
+}

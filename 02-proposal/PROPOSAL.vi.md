@@ -1,0 +1,113 @@
+---
+title: "Bản đề xuất"
+date: 2026-11-27
+weight: 2
+chapter: false
+pre: " <b> 2. </b> "
+---
+
+# Project F — Nền tảng Quản lý Sự kiện, Ngân sách & Kho Tri thức AI Đa Mùa cho Câu lạc bộ
+## Giải pháp Đám mây AWS Cloud-Native kết hợp Serverless Container, CDN Bảo mật và Generative AI
+
+### 1. Tóm tắt điều hành
+**Project F** được thiết kế dành cho các Câu lạc bộ (CLB) sinh viên và tổ chức học thuật tại trường đại học (triển khai thực tế cho mô hình CLB quy mô 100 – 500 thành viên, vận hành 10 – 20 mùa sự kiện mỗi năm) nhằm số hóa toàn diện vòng đời tổ chức sự kiện qua nhiều nhiệm kỳ. Nền tảng quản lý xuyên suốt từ hồ sơ nhân sự, lập dự toán — duyệt chi minh bạch kèm chứng từ gốc, quản lý phiên bản tài liệu và ấn phẩm truyền thông, cho đến tổng hợp tri thức hậu sự kiện (Post-Mortem, FAQ, Feedback) bằng Trí tuệ Nhân tạo tạo sinh (**Generative AI**). Hệ thống khai thác hệ sinh thái **AWS Cloud-Native** gồm **AWS WAF**, **Amazon CloudFront**, **Amazon S3**, **Amazon ECS Fargate (Auto Scaling đa AZ)**, **Amazon RDS for PostgreSQL**, **Amazon Cognito**, **Amazon SES v2** và **Amazon Bedrock**, mang lại khả năng co giãn linh hoạt, bảo mật Zero-Trust và tối ưu chi phí vận hành vượt trội.
+
+### 2. Tuyên bố vấn đề
+*Vấn đề hiện tại*  
+Hoạt động tổ chức sự kiện tại các CLB sinh viên hiện nay phụ thuộc vào các bảng tính Excel, Google Drive cá nhân và nhóm chat rời rạc. Mỗi khi chuyển giao nhiệm kỳ Ban Chủ nhiệm mới, dữ liệu kế hoạch, kịch bản xử lý sự cố và phản hồi của người tham dự bị thất lạc (*đứt gãy tri thức tổ chức*). Quá trình đối soát dự trù — thực chi thiếu liên kết trực tiếp với ảnh chụp hóa đơn gốc; việc gửi các tệp thiết kế ấn phẩm dung lượng lớn (20 MB – 50 MB) qua máy chủ ứng dụng truyền thống dễ gây nghẽn băng thông và tràn bộ nhớ; đồng thời hàng trăm phiếu khảo sát tự luận sau mỗi sự kiện tốn hàng giờ tổng hợp thủ công.
+
+*Giải pháp*  
+**Project F** xây dựng một nền tảng hợp nhất trên AWS: giao diện **React 19 SPA** lưu trữ riêng tư trên **Amazon S3** qua **Origin Access Control (OAC)** và phân phối toàn cầu bởi **Amazon CloudFront** kèm lớp phòng thủ **AWS WAF**. Tầng xử lý nghiệp vụ **Spring Boot 3 (Java 21)** đóng gói container trên **Amazon ECR** và vận hành phi máy chủ trên **Amazon ECS Fargate** sau **Application Load Balancer (ALB)** với cơ chế **Application Auto Scaling (`Min = 1, Max = 2` qua 2 AZ)**. Dữ liệu định danh và tài chính lưu trên **Amazon RDS for PostgreSQL 18** đặt trong Private Subnet, trong khi toàn bộ tệp hóa đơn/ấn phẩm lớn được trình duyệt tải thẳng lên **Amazon S3** qua **Pre-signed URL**. Hệ thống xác thực người dùng bằng **Amazon Cognito**, gửi thông báo qua **Amazon SES v2**, và ứng dụng **Amazon Bedrock (`ap-southeast-2` Sydney)** để tự động phân tích báo cáo khảo sát sự kiện, gợi ý FAQ, hỗ trợ phân tích sự cố 5-Whys và vận hành Chatbot RAG tra cứu đa mùa.
+
+*Lợi ích và hoàn vốn đầu tư (ROI)*  
+Giải pháp chuẩn hóa quy trình làm việc cho 4 Ban chuyên môn (`HR`, `PLAN`, `MEDIA`, `ACADEMIC`), rút ngắn **>70% thời gian lập dự toán mùa mới** nhờ cơ chế kế thừa dữ liệu tự động từ mùa trước (`SQL Views`) và giảm **>85% thời gian đọc hiểu khảo sát hậu sự kiện** nhờ báo cáo điều hành AI. Chi phí hạ tầng trên AWS Pricing Calculator đạt **64.26 USD/tháng** theo giá On-Demand tiêu chuẩn, giảm **62.8% xuống chỉ còn 23.88 USD/tháng** khi áp dụng chính sách **AWS Free Tier** (và **0.00 USD/tháng** chi phí thực trả trong giai đoạn thực tập/triển khai đầu nhờ gói 200 USD AWS Promotional Credit). Không phát sinh bất kỳ chi phí mua sắm phần cứng vật lý hay bản quyền phần mềm bên thứ ba.
+
+### 3. Kiến trúc giải pháp
+Nền tảng áp dụng kiến trúc phân tầng bảo mật cao trải trên 2 Availability Zones (`ap-southeast-1a` và `ap-southeast-1b`) tại Region Singapore kết hợp gọi suy luận AI xuyên vùng tới Region Sydney (`ap-southeast-2`), đồng bộ tự động qua pipeline CI/CD phi khóa tĩnh **GitHub Actions + AWS IAM OIDC**:
+
+![Project F AWS Cloud Architecture](/images/2-Proposal/project-f-architecture.png)
+
+*(Bản vẽ kiến trúc gốc chuẩn AWS Icons: [project-f-architecture.xml](/attachments/project-f-architecture.xml) | Sản phẩm chạy thực tế: [https://d1tfb39o1ucbfq.cloudfront.net](https://d1tfb39o1ucbfq.cloudfront.net))*
+
+*Dịch vụ AWS sử dụng*  
+- *AWS WAF*: Bảo vệ lớp biên (Rate-based rule 2,000 req/5 phút/IP + 4 bộ AWS Managed Rule Groups chống SQLi, XSS, Botnet).  
+- *Amazon CloudFront & CloudFront Functions*: Phân phối thống nhất cả giao diện SPA (`/*`) và REST API (`/api/*`) dưới một tên miền HTTPS duy nhất, xử lý điều hướng SPA tại biên bằng hàm `project-f-spa-rewrite`.  
+- *Amazon S3*: Gồm 2 bucket đóng kín Public Access — `project-f-fcode-web` (chứa bản build SPA đọc qua OAC) và `project-f-fcode` (lưu trữ hóa đơn, tài liệu, ấn phẩm qua Pre-signed URL kèm S3 Lifecycle chuyển sang Standard-IA / Glacier).  
+- *Amazon VPC & S3 Gateway Endpoint*: Mạng ảo `10.0.0.0/16` chia tách 2 Public Subnets và 2 Private Subnets cùng `projectf-vpce-s3` định tuyến lưu lượng S3 nội bộ miễn phí.  
+- *Application Load Balancer (ALB)*: Cân bằng tải lớp 7, khóa Security Group chỉ nhận kết nối từ Prefix List của CloudFront (`pl-31a34658`).  
+- *Amazon ECS trên AWS Fargate & Application Auto Scaling*: Vận hành container Spring Boot (`0.25 vCPU, 1 GB RAM`), tự động mở rộng từ 1 lên 2 tasks ở 2 AZ khi CPU > 70% hoặc RAM > 80%.  
+- *Amazon ECR*: Lưu trữ Docker image riêng tư kèm Lifecycle Policy tự dọn untagged images sau 1 ngày.  
+- *Amazon RDS for PostgreSQL 18*: Cơ sở dữ liệu quan hệ quản lý (`db.t4g.micro`, Single-AZ, KMS Encrypted) cô lập tuyệt đối trong Private Subnet.  
+- *Amazon Cognito*: Quản lý định danh và cấp phát JWT Token theo chuẩn OAuth2 cho thành viên CLB.  
+- *Amazon SES v2*: Gửi email giao dịch xác thực tên miền riêng `@sealfpthackathon.io.vn` (Production Access).  
+- *Amazon Bedrock*: Cung cấp mô hình `Claude 3 Haiku` (tầng nhanh) và `Claude 3.5 Sonnet v2` (tầng phân tích sâu) qua APAC Inference Profile tại Sydney.  
+- *AWS IAM (OIDC), SSM Parameter Store, CloudWatch, SNS, CloudTrail & AWS Budgets*: Triển khai CI/CD không khóa tĩnh, tiêm biến mật khẩu `SecureString`, giám sát log/metric, gửi cảnh báo email tự động và kiểm toán bảo mật đa vùng.  
+
+*Thiết kế thành phần*  
+- *Tầng giao diện & CDN biên*: Ứng dụng React 19 + TypeScript + Vite giao tiếp RESTful JSON qua `/api/v1/*` trên cùng domain CloudFront, triệt tiêu lỗi Mixed Content và giảm thiểu cấu hình CORS phức tạp.  
+- *Tầng xử lý tệp phân tán*: Module `S3Presigner` cấp quyền tải lên/tải xuống trực tiếp với S3 trong 10 phút (giới hạn $\le 15\text{ MB}$ cho hóa đơn, $\le 50\text{ MB}$ cho tài liệu), giải phóng 100% băng thông tệp nặng khỏi Fargate container.  
+- *Tầng nghiệp vụ & Cơ sở dữ liệu*: Tổ chức theo kiến trúc *Package-by-Feature (Vertical Slice)* trên Spring Boot 3.3.4, khai thác các kiểu dữ liệu nâng cao của PostgreSQL (`UUID`, `ENUM`, `ARRAY`, `JSONB`) và Read-only SQL Views cho đối soát ngân sách thời gian thực.  
+- *Tầng Trí tuệ Nhân tạo (`AiModelRouter` & `LlmGateway`)*: Tự động phân loại độ phức tạp yêu cầu để chọn model tiết kiệm chi phí, lưu đệm báo cáo bằng kỹ thuật *Snapshot Watermark* trên PostgreSQL và tự động chuyển mạch dự phòng sang **Google Gemini API** nếu Bedrock gián đoạn.  
+
+### 4. Triển khai kỹ thuật
+*Các giai đoạn triển khai*  
+Dự án được thực hiện bởi nhóm 3 thành viên theo mô hình sở hữu kép (*Dual-Axis Ownership*: mỗi thành viên phụ trách 1 Vertical Slice ứng dụng và 1 Trụ cột hạ tầng AWS) qua 4 giai đoạn:  
+1. *Phân tích nghiệp vụ, chuẩn hóa CSDL & Thiết kế kiến trúc*: Xây dựng đặc tả hệ thống, lược đồ PostgreSQL, thiết kế mạng VPC đa AZ trên Draw.io và lập dự toán chi phí bằng AWS Pricing Calculator (Tuần 1 – 2).  
+2. *Khởi tạo hạ tầng nền tảng & Dịch vụ dùng chung*: Thiết lập VPC, Subnets, S3 Gateway Endpoint, RDS Private Subnet, Cognito JWT, SES v2 và module S3 Pre-signed URL (Tuần 3 – 5).  
+3. *Phát triển 3 phân hệ Full-Stack & Tích hợp GenAI*: Hoàn thiện quản lý Sự kiện/Nhân sự, Ngân sách/Duyệt chi, Tài liệu/Kho tri thức và bộ định tuyến AI trên Amazon Bedrock Sydney (Tuần 6 – 8).  
+4. *Container hóa, Bảo mật biên, Tự động hóa CI/CD & Tối ưu FinOps*: Triển khai ECR, ALB, ECS Fargate Auto Scaling, CloudFront OAC + WAF, GitHub Actions OIDC, CloudWatch Alarms + SNS, CloudTrail và kiểm toán tối ưu chi phí (Tuần 9 – 12).  
+
+*Yêu cầu kỹ thuật*  
+- *Phát triển ứng dụng*: Java 21, Spring Boot 3.3.4, Spring Security OAuth2 Resource Server, AWS SDK for Java v2 (`s3`, `cognitoidentityprovider`, `sesv2`, `bedrockruntime`), React 19, TypeScript, Vite.  
+- *Vận hành đám mây & DevSecOps*: Docker (`linux/amd64`), GitHub Actions OIDC (`AssumeRoleWithWebIdentity`), AWS CLI v2, chuỗi khóa Security Groups 3 lớp (`pl-31a34658 -> alb-sg -> projectf-ecs-sg -> rds-sg`) và không lưu trữ bất kỳ khóa bí mật tĩnh nào trong mã nguồn.  
+
+### 5. Lộ trình & Mốc triển khai
+- *Tuần 1 – 2 (Khởi tạo & Thiết kế)*: Hoàn thành đặc tả kỹ thuật, lược đồ ERD, bản vẽ kiến trúc AWS và bảng dự toán ngân sách.  
+- *Tuần 3 – 5 (Hạ tầng cốt lõi)*: Vận hành mạng VPC đa AZ, RDS PostgreSQL 18, đăng nhập Amazon Cognito và luồng upload S3 Pre-signed URL.  
+- *Tuần 6 – 8 (Nghiệp vụ & AI)*: Ra mắt đầy đủ 3 Vertical Slices, gửi mail qua Amazon SES v2 và tích hợp 4 tính năng AI trên Amazon Bedrock.  
+- *Tuần 9 – 10 (Production & CI/CD)*: Đưa hệ thống lên ECS Fargate + CloudFront + AWS WAF và tự động hóa pipeline GitHub Actions OIDC.  
+- *Tuần 11 – 12 (Giám sát, FinOps & Nghiệm thu)*: Kích hoạt Auto Scaling đa AZ, cảnh báo CloudWatch + SNS, kiểm vết CloudTrail, kiểm thử tải và hoàn thiện bộ báo cáo/workshop song ngữ.  
+
+### 6. Ước tính ngân sách
+Có thể xem chi tiết bảng dự toán công khai trên [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=5f31132131ca3ccb257bf37bbab7d31781dd96cf)  
+Hoặc tải [tệp dữ liệu ước tính ngân sách (JSON)](/attachments/aws-pricing-calculator-estimate.json).
+
+*Chi phí hạ tầng (Theo AWS Pricing Calculator tại `ap-southeast-1` & Khấu trừ AWS Free Tier)*  
+- *AWS Fargate*: 13.27 USD/tháng (Linux/x86, 1 task cơ sở `0.25 vCPU`, `1 GB RAM`, 730 giờ/tháng, 20 GB ephemeral storage miễn phí).  
+- *Application Load Balancer*: 18.63 USD/tháng On-Demand → **0.00 USD/tháng trong 12 tháng đầu** (miễn phí 750 giờ ALB + 15 LCUs theo AWS Free Tier).  
+- *Amazon RDS for PostgreSQL*: 21.01 USD/tháng On-Demand (`db.t4g.micro` Single-AZ, 20 GB `gp2` SSD) → **0.00 USD/tháng trong 12 tháng đầu** (miễn phí 750 giờ `db.t4g.micro` + 20 GB SSD + 20 GB Backup).  
+- *Amazon S3 Standard*: 0.57 USD/tháng On-Demand (20 GB lưu trữ, 10,000 PUT/POST/LIST, 50,000 GET) → **0.43 USD/tháng trong 12 tháng đầu** (miễn phí 5 GB đầu + 2,000 PUT + 20,000 GET).  
+- *Truyền dữ liệu (Data Transfer)*: 0.60 USD/tháng On-Demand (5 GB vào, 5 GB ra Internet) → **0.00 USD/tháng** (miễn phí vĩnh viễn 100 GB/tháng Data Transfer Out).  
+- *Amazon CloudFront*: **0.06 USD/tháng** (1 GB POST/PUT JSON về Origin; 20 GB truyền ra Internet & 200,000 HTTPS requests được miễn phí vĩnh viễn trong gói Always Free 1 TB & 10M requests).  
+- *AWS WAF (`project-f-waf`)*: **10.12 USD/tháng** (1 Web ACL, 1 Custom Rate-limit Rule, 4 AWS Managed Rule Groups, 0.2 triệu requests).  
+- *Các dịch vụ phụ trợ & Always Free khác*: Amazon Bedrock Sydney (~1.13 – 1.50 USD/tháng trả theo token thực dùng); Amazon Cognito (`< 10,000 MAU`), S3 Gateway VPC Endpoint, SSM Parameter Store Standard, CloudWatch (`< 5 GB` logs lưu 7 ngày & 3 Alarms), SNS, CloudTrail (1 Management Trail), ECR (`< 500 MB`) và SES (`< 3,000` mail năm đầu) đều bằng **0.00 USD/tháng**.  
+
+*Tổng cộng*:  
+- **Theo đơn giá On-Demand tiêu chuẩn (Pricing Calculator)**: **64.26 USD/tháng** (**771.12 USD/12 tháng**).  
+- **Sau khi áp dụng chính sách AWS Free Tier (giảm 62.8%)**: **23.88 USD/tháng** *(và **0.00 USD/tháng** tiền mặt thực trả trong kỳ dự án nhờ khấu trừ vào quỹ 200 USD AWS Promotional Credit)*.  
+
+*Chiến lược tối ưu chi phí (Cost Optimization)*  
+- *Tận dụng tối đa AWS Free Tier*: Triệt tiêu 40.38 USD/tháng tiền RDS, ALB, CDN, Auth và bộ công cụ giám sát.  
+- *Kiến trúc Serverless trả tiền theo lượt sử dụng*: Dùng ECS Fargate Auto Scaling (`Min = 1, Max = 2`), S3 + CloudFront thay cho web server riêng, và phân tầng model Bedrock (`Haiku` vs. `Sonnet v2`) kèm Snapshot Cache trên PostgreSQL (giảm >85% lượng token gọi lặp).  
+- *Thiết lập vòng đời dữ liệu (Lifecycle Policies)*: Bật S3 Lifecycle tự động chuyển tài liệu mùa cũ sang `Standard-IA` (sau 30 ngày) và `Glacier` (sau 90 ngày); đặt ECR Lifecycle 1 ngày và CloudWatch Logs retention 7 ngày.  
+- *Lựa chọn Compute Tier phù hợp & Tối ưu mạng*: Offload tệp nặng qua S3 Pre-signed URL để chạy mượt trên `0.25 vCPU / 1 GB RAM`, dùng chip Graviton `db.t4g.micro`, và thay thế NAT Gateway (32.85 USD/tháng) bằng Security Group khóa Prefix List CloudFront kết hợp S3 Gateway Endpoint miễn phí.  
+
+### 7. Đánh giá rủi ro
+*Ma trận rủi ro*  
+- *Đột biến chi phí do spam request hoặc tài nguyên dư thừa*: Ảnh hưởng cao, xác suất trung bình.  
+- *Gián đoạn dịch vụ AI vùng hoặc chạm giới hạn tốc độ Bedrock*: Ảnh hưởng trung bình, xác suất trung bình.  
+- *Tấn công mạng đi vòng qua CDN/WAF hoặc lộ khóa cấu hình*: Ảnh hưởng cao, xác suất thấp.  
+- *Lỗi bản phát hành container mới gây gián đoạn API*: Ảnh hưởng cao, xác suất thấp.  
+
+*Chiến lược giảm thiểu*  
+- *Kiểm soát chi phí*: Chặn sớm bằng WAF Rate-based Rule (2,000 req/5m/IP), áp dụng S3/ECR/Logs Lifecycle tự động và cài đặt cảnh báo ngân sách **AWS Budgets (`ProjectF-Monthly-Cap`)**.  
+- *Độ tin cậy AI*: Tích hợp cơ chế retry và tự động chuyển mạch dự phòng (*Multi-Provider Fallback*) từ Amazon Bedrock sang Google Gemini API và bộ phân tích nội bộ `LocalHeuristicAiEngine`.  
+- *Bảo mật chiều sâu*: Khóa `alb-sg` chỉ nhận Prefix List của CloudFront, đóng toàn bộ truy cập Internet trực tiếp vào Fargate & RDS Private Subnet, dùng IAM OIDC và SSM `SecureString`.  
+
+*Kế hoạch dự phòng*  
+- Kích hoạt tự động **ECS Deployment Circuit Breaker kèm Auto-Rollback** để quay về bản container ổn định trước đó nếu Health Check `/api/v3/api-docs` thất bại.  
+- Duy trì bản sao lưu tự động trên Amazon RDS và cho phép tạm tắt AWS WAF ngoài mùa sự kiện để hạ chi phí vận hành xuống mức tối thiểu (~13.76 USD/tháng sau Free Tier).  
+
+### 8. Kết quả kỳ vọng
+*Cải tiến kỹ thuật*: Thay thế hoàn toàn quy trình quản lý rời rạc bằng hệ thống Cloud-Native chuẩn mực, chịu tải linh hoạt đa AZ, tải tệp lớn trực tiếp lên S3 tốc độ cao và tự động hóa tổng hợp tri thức bằng Generative AI.  
+*Giá trị dài hạn*: Hình thành kho dữ liệu tài chính và kinh nghiệm tổ chức tích lũy xuyên suốt nhiều thế hệ sinh viên CLB, đồng thời cung cấp kiến trúc tham chiếu mẫu mực trên AWS có thể nhân rộng cho mạng lưới các CLB và tổ chức học thuật khác.
