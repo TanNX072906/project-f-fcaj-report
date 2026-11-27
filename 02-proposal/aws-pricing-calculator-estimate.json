@@ -1,16 +1,16 @@
 {
 	"Name": "Project F - AWS Infrastructure Estimate",
 	"Total Cost": {
-		"monthly": "64.26",
+		"monthly": "74.09",
 		"upfront": "0.00",
-		"12 months": "771.12"
+		"12 months": "889.08"
 	},
 	"Metadata": {
 		"Currency": "USD",
 		"Locale": "en_US",
-		"Created On": "14:51:21 27/11/2026",
+		"Created On": "20:42:01 27/11/2026",
 		"Legal Disclaimer": "AWS Pricing Calculator provides only an estimate of your AWS fees and doesn't include any taxes that might apply. Your actual fees depend on a variety of factors, including your actual usage of AWS services.",
-		"Share Url": "https://calculator.aws/#/estimate?id=5f31132131ca3ccb257bf37bbab7d31781dd96cf"
+		"Share Url": "https://calculator.aws/#/estimate?id=75880d1b64a6228dfacdbb4d2aae89d31dc4f24f"
 	},
 	"Groups": {
 		"Services": [
@@ -123,6 +123,66 @@
 					"Number of Web Access Control Lists (Web ACLs) utilized": "1 per month",
 					"Number of Rules added per Web ACL": "1 per month",
 					"Number of Managed Rule Groups per Web ACL": "4 per month"
+				}
+			},
+			{
+				"Service Name": "Amazon Simple Email Service (SES)",
+				"Region": "Asia Pacific (Singapore)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "0.20",
+					"upfront": "0.00",
+					"12 months": "2.40"
+				},
+				"Properties": {
+					"Email messages sent": "2000 per month"
+				}
+			},
+			{
+				"Service Name": "Anthropic",
+				"Region": "Asia Pacific (Sydney)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "2.28",
+					"upfront": "0.00",
+					"12 months": "27.32"
+				},
+				"Properties": {
+					"Select the inference route": "In Region",
+					"Select the inference type": "On Demand - Standard",
+					"Average requests per minute": "1",
+					"Hours per day at this rate": "1",
+					"Average input tokens per request": "400",
+					"Average output tokens per request": "150"
+				}
+			},
+			{
+				"Service Name": "Amazon Elastic Container Registry",
+				"Region": "Asia Pacific (Singapore)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "0.05",
+					"upfront": "0.00",
+					"12 months": "0.60"
+				},
+				"Properties": {
+					"DT Inbound: Internet": "0 GB per month",
+					"DT Outbound: Not selected": "0 TB per month",
+					"Amount of data stored": "0.5 GB per month"
+				}
+			},
+			{
+				"Service Name": "Public IPv4 Address",
+				"Region": "Asia Pacific (Singapore)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "7.30",
+					"upfront": "0.00",
+					"12 months": "87.60"
+				},
+				"Properties": {
+					"Number of In-use public IPv4 addresses": "1",
+					"Number of Idle public IPv4 addresses": "1"
 				}
 			}
 		]

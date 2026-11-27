@@ -20,7 +20,7 @@ Hoạt động tổ chức sự kiện tại các CLB sinh viên hiện nay ph�
 **Project F** xây dựng một nền tảng hợp nhất trên AWS: giao diện **React 19 SPA** lưu trữ riêng tư trên **Amazon S3** qua **Origin Access Control (OAC)** và phân phối toàn cầu bởi **Amazon CloudFront** kèm lớp phòng thủ **AWS WAF**. Tầng xử lý nghiệp vụ **Spring Boot 3 (Java 21)** đóng gói container trên **Amazon ECR** và vận hành phi máy chủ trên **Amazon ECS Fargate** sau **Application Load Balancer (ALB)** với cơ chế **Application Auto Scaling (`Min = 1, Max = 2` qua 2 AZ)**. Dữ liệu định danh và tài chính lưu trên **Amazon RDS for PostgreSQL 18** đặt trong Private Subnet, trong khi toàn bộ tệp hóa đơn/ấn phẩm lớn được trình duyệt tải thẳng lên **Amazon S3** qua **Pre-signed URL**. Hệ thống xác thực người dùng bằng **Amazon Cognito**, gửi thông báo qua **Amazon SES v2**, và ứng dụng **Amazon Bedrock (`ap-southeast-2` Sydney)** để tự động phân tích báo cáo khảo sát sự kiện, gợi ý FAQ, hỗ trợ phân tích sự cố 5-Whys và vận hành Chatbot RAG tra cứu đa mùa.
 
 *Lợi ích và hoàn vốn đầu tư (ROI)*  
-Giải pháp chuẩn hóa quy trình làm việc cho 4 Ban chuyên môn (`HR`, `PLAN`, `MEDIA`, `ACADEMIC`), rút ngắn **>70% thời gian lập dự toán mùa mới** nhờ cơ chế kế thừa dữ liệu tự động từ mùa trước (`SQL Views`) và giảm **>85% thời gian đọc hiểu khảo sát hậu sự kiện** nhờ báo cáo điều hành AI. Chi phí hạ tầng trên AWS Pricing Calculator đạt **64.26 USD/tháng** theo giá On-Demand tiêu chuẩn, giảm **62.8% xuống chỉ còn 23.88 USD/tháng** khi áp dụng chính sách **AWS Free Tier** (và **0.00 USD/tháng** chi phí thực trả trong giai đoạn thực tập/triển khai đầu nhờ gói 200 USD AWS Promotional Credit). Không phát sinh bất kỳ chi phí mua sắm phần cứng vật lý hay bản quyền phần mềm bên thứ ba.
+Giải pháp chuẩn hóa quy trình làm việc cho 4 Ban chuyên môn (`HR`, `PLAN`, `MEDIA`, `ACADEMIC`), rút ngắn **>70% thời gian lập dự toán mùa mới** nhờ cơ chế kế thừa dữ liệu tự động từ mùa trước (`SQL Views`) và giảm **>85% thời gian đọc hiểu khảo sát hậu sự kiện** nhờ báo cáo điều hành AI. Chi phí hạ tầng trên AWS Pricing Calculator cho toàn bộ 11 hạng mục tính phí đạt **74.09 USD/tháng** (889.08 USD/12 tháng) theo giá On-Demand tiêu chuẩn, giảm **54.8% xuống chỉ còn 33.46 USD/tháng** khi áp dụng chính sách **AWS Free Tier** (và **0.00 USD/tháng** chi phí thực trả trong giai đoạn thực tập/triển khai đầu nhờ gói 200 USD AWS Promotional Credit). Không phát sinh bất kỳ chi phí mua sắm phần cứng vật lý hay bản quyền phần mềm bên thứ ba.
 
 ### 3. Kiến trúc giải pháp
 Nền tảng áp dụng kiến trúc phân tầng bảo mật cao trải trên 2 Availability Zones (`ap-southeast-1a` và `ap-southeast-1b`) tại Region Singapore kết hợp gọi suy luận AI xuyên vùng tới Region Sydney (`ap-southeast-2`), đồng bộ tự động qua pipeline CI/CD phi khóa tĩnh **GitHub Actions + AWS IAM OIDC**:
@@ -69,22 +69,26 @@ Dự án được thực hiện bởi nhóm 3 thành viên theo mô hình sở h
 - *Tuần 11 – 12 (Giám sát, FinOps & Nghiệm thu)*: Kích hoạt Auto Scaling đa AZ, cảnh báo CloudWatch + SNS, kiểm vết CloudTrail, kiểm thử tải và hoàn thiện bộ báo cáo/workshop song ngữ.  
 
 ### 6. Ước tính ngân sách
-Có thể xem chi tiết bảng dự toán công khai trên [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=5f31132131ca3ccb257bf37bbab7d31781dd96cf)  
+Có thể xem chi tiết bảng dự toán công khai trên [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=75880d1b64a6228dfacdbb4d2aae89d31dc4f24f)  
 Hoặc tải [tệp dữ liệu ước tính ngân sách (JSON)](/attachments/aws-pricing-calculator-estimate.json).
 
-*Chi phí hạ tầng (Theo AWS Pricing Calculator tại `ap-southeast-1` & Khấu trừ AWS Free Tier)*  
-- *AWS Fargate*: 13.27 USD/tháng (Linux/x86, 1 task cơ sở `0.25 vCPU`, `1 GB RAM`, 730 giờ/tháng, 20 GB ephemeral storage miễn phí).  
+*Chi phí hạ tầng (Theo AWS Pricing Calculator tại `ap-southeast-1` & `ap-southeast-2` kèm Khấu trừ AWS Free Tier)*  
+- *AWS Fargate*: **13.27 USD/tháng** (Linux/x86, 1 task cơ sở `0.25 vCPU`, `1 GB RAM`, 730 giờ/tháng, 20 GB ephemeral storage miễn phí).  
 - *Application Load Balancer*: 18.63 USD/tháng On-Demand → **0.00 USD/tháng trong 12 tháng đầu** (miễn phí 750 giờ ALB + 15 LCUs theo AWS Free Tier).  
 - *Amazon RDS for PostgreSQL*: 21.01 USD/tháng On-Demand (`db.t4g.micro` Single-AZ, 20 GB `gp2` SSD) → **0.00 USD/tháng trong 12 tháng đầu** (miễn phí 750 giờ `db.t4g.micro` + 20 GB SSD + 20 GB Backup).  
 - *Amazon S3 Standard*: 0.57 USD/tháng On-Demand (20 GB lưu trữ, 10,000 PUT/POST/LIST, 50,000 GET) → **0.43 USD/tháng trong 12 tháng đầu** (miễn phí 5 GB đầu + 2,000 PUT + 20,000 GET).  
 - *Truyền dữ liệu (Data Transfer)*: 0.60 USD/tháng On-Demand (5 GB vào, 5 GB ra Internet) → **0.00 USD/tháng** (miễn phí vĩnh viễn 100 GB/tháng Data Transfer Out).  
 - *Amazon CloudFront*: **0.06 USD/tháng** (1 GB POST/PUT JSON về Origin; 20 GB truyền ra Internet & 200,000 HTTPS requests được miễn phí vĩnh viễn trong gói Always Free 1 TB & 10M requests).  
 - *AWS WAF (`project-f-waf`)*: **10.12 USD/tháng** (1 Web ACL, 1 Custom Rate-limit Rule, 4 AWS Managed Rule Groups, 0.2 triệu requests).  
-- *Các dịch vụ phụ trợ & Always Free khác*: Amazon Bedrock Sydney (~1.13 – 1.50 USD/tháng trả theo token thực dùng); Amazon Cognito (`< 10,000 MAU`), S3 Gateway VPC Endpoint, SSM Parameter Store Standard, CloudWatch (`< 5 GB` logs lưu 7 ngày & 3 Alarms), SNS, CloudTrail (1 Management Trail), ECR (`< 500 MB`) và SES (`< 3,000` mail năm đầu) đều bằng **0.00 USD/tháng**.  
+- *Amazon Simple Email Service (SES)*: 0.20 USD/tháng On-Demand (2,000 outbound emails/tháng) → **0.00 USD/tháng trong 12 tháng đầu** (miễn phí 3,000 emails/tháng).  
+- *Amazon Bedrock — Anthropic Claude Haiku 4.5 (`ap-southeast-2` Sydney)*: **2.28 USD/tháng** (On-Demand Standard, ~1,825 lượt gọi AI/tháng với trung bình 400 input tokens & 150 output tokens/request).  
+- *Amazon Elastic Container Registry (ECR)*: 0.05 USD/tháng On-Demand (0.5 GB private repo, 0 GB data transfer) → **0.00 USD/tháng** (miễn phí 500 MB đầu tiên).  
+- *Public IPv4 Address (Amazon VPC)*: **7.30 USD/tháng** (2 địa chỉ Public IPv4 hoạt động 730 giờ/tháng × 0.005 USD/giờ).  
+- *Các dịch vụ Always Free (0.00 USD/tháng)*: Amazon Cognito (`< 10,000 MAU`), S3 Gateway VPC Endpoint (`projectf-vpce-s3`), SSM Parameter Store Standard, CloudWatch (`< 5 GB` logs lưu 7 ngày & 3 Alarms), Amazon SNS (`< 1,000` email notifications), AWS CloudTrail (1 Management Trail) và AWS IAM OIDC.  
 
 *Tổng cộng*:  
-- **Theo đơn giá On-Demand tiêu chuẩn (Pricing Calculator)**: **64.26 USD/tháng** (**771.12 USD/12 tháng**).  
-- **Sau khi áp dụng chính sách AWS Free Tier (giảm 62.8%)**: **23.88 USD/tháng** *(và **0.00 USD/tháng** tiền mặt thực trả trong kỳ dự án nhờ khấu trừ vào quỹ 200 USD AWS Promotional Credit)*.  
+- **Theo đơn giá On-Demand tiêu chuẩn (11 dịch vụ trên Pricing Calculator)**: **74.09 USD/tháng** (**889.08 USD/12 tháng**).  
+- **Sau khi áp dụng chính sách AWS Free Tier (khấu trừ -40.63 USD/tháng, giảm 54.8%)**: **33.46 USD/tháng** *(và **0.00 USD/tháng** tiền mặt thực trả trong kỳ dự án nhờ khấu trừ vào quỹ 200 USD AWS Promotional Credit)*.  
 
 *Chiến lược tối ưu chi phí (Cost Optimization)*  
 - *Tận dụng tối đa AWS Free Tier*: Triệt tiêu 40.38 USD/tháng tiền RDS, ALB, CDN, Auth và bộ công cụ giám sát.  

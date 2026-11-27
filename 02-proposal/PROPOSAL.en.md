@@ -20,7 +20,7 @@ Student organizations typically rely on disconnected spreadsheets, personal clou
 **Project F** provides a centralized AWS Cloud-Native platform: a **React 19 SPA** stored privately in **Amazon S3** via **Origin Access Control (OAC)** and delivered globally by **Amazon CloudFront** behind **AWS WAF**. Business logic runs on **Spring Boot 3 (Java 21)** containerized in **Amazon ECR** and orchestrated serverlessly on **Amazon ECS Fargate** behind an **Application Load Balancer (ALB)** with **Application Auto Scaling (`Min = 1, Max = 2` across 2 AZs)**. Relational and financial records reside in **Amazon RDS for PostgreSQL 18** isolated in Private Subnets, while heavy binary uploads bypass the backend entirely via **Amazon S3 Pre-signed URLs**. Authentication is handled by **Amazon Cognito**, transactional emails by **Amazon SES v2**, and post-event executive reports, FAQ suggestions, 5-Whys post-mortems, and multi-season RAG chat by **Amazon Bedrock (`ap-southeast-2` Sydney)**.
 
 ### Benefits and Return on Investment
-The platform standardizes collaboration across four core club departments (`HR`, `PLAN`, `MEDIA`, `ACADEMIC`), cutting new-season budget preparation time by **>70%** via automated previous-season SQL projections and reducing survey synthesis effort by **>85%** through AI executive reporting. Baseline On-Demand infrastructure costs total **64.26 USD/month** per the AWS Pricing Calculator, dropping by **62.8% to 23.88 USD/month** under **AWS Free Tier** allowances (and **0.00 USD/month** out-of-pocket during the internship/initial rollout via 200 USD in AWS Promotional Credits), with zero physical hardware or third-party licensing expenses.
+The platform standardizes collaboration across four core club departments (`HR`, `PLAN`, `MEDIA`, `ACADEMIC`), cutting new-season budget preparation time by **>70%** via automated previous-season SQL projections and reducing survey synthesis effort by **>85%** through AI executive reporting. Baseline On-Demand infrastructure costs across all 11 billable components total **74.09 USD/month** (889.08 USD/12 months) per the AWS Pricing Calculator, dropping by **54.8% to 33.46 USD/month** under **AWS Free Tier** allowances (and **0.00 USD/month** out-of-pocket during the internship/initial rollout via 200 USD in AWS Promotional Credits), with zero physical hardware or third-party licensing expenses.
 
 ### 3. Solution Architecture
 The architecture spans two Availability Zones (`ap-southeast-1a` and `ap-southeast-1b`) in Singapore with cross-region GenAI inference in Sydney (`ap-southeast-2`), deployed automatically through a keyless **GitHub Actions + AWS IAM OIDC** pipeline:
@@ -70,23 +70,27 @@ Delivered by a 3-member team under a *Dual-Axis Ownership* model (each member ow
 - **Weeks 11–12 (Observability, FinOps & Handover)**: Enable Multi-AZ Auto Scaling, CloudWatch + SNS alerts, CloudTrail auditing, E2E validation, and bilingual documentation.
 
 ### 6. Budget Estimation
-You can view the live public estimate on the [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=5f31132131ca3ccb257bf37bbab7d31781dd96cf).  
+You can view the live public estimate on the [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=75880d1b64a6228dfacdbb4d2aae89d31dc4f24f).  
 Or download the [Exported Budget Estimate File (JSON)](/attachments/aws-pricing-calculator-estimate.json).
 
 ### Infrastructure Costs
-- **AWS Services (ap-southeast-1 Baseline & AWS Free Tier Deductions)**:
-    - **AWS Fargate**: 13.27 USD/month (Linux/x86, 1 baseline task `0.25 vCPU`, `1 GB RAM`, 730 hours/month, 20 GB free ephemeral storage).
+- **AWS Services (`ap-southeast-1` & `ap-southeast-2` Baseline & AWS Free Tier Deductions)**:
+    - **AWS Fargate**: **13.27 USD/month** (Linux/x86, 1 baseline task `0.25 vCPU`, `1 GB RAM`, 730 hours/month, 20 GB free ephemeral storage).
     - **Application Load Balancer**: 18.63 USD/month On-Demand → **0.00 USD/month in Year 1** (750 hrs ALB + 15 LCUs included in AWS Free Tier).
     - **Amazon RDS for PostgreSQL**: 21.01 USD/month On-Demand (`db.t4g.micro` Single-AZ, 20 GB `gp2` SSD) → **0.00 USD/month in Year 1** (750 hrs `db.t4g.micro` + 20 GB SSD + 20 GB Backup free).
     - **Amazon S3 Standard**: 0.57 USD/month On-Demand (20 GB storage, 10,000 PUT/POST/LIST, 50,000 GET) → **0.43 USD/month in Year 1** (first 5 GB + 2,000 PUT + 20,000 GET free).
     - **Data Transfer**: 0.60 USD/month On-Demand (5 GB inbound, 5 GB outbound to Internet) → **0.00 USD/month** (within 100 GB/month Always Free outbound allowance).
     - **Amazon CloudFront**: **0.06 USD/month** (1 GB POST/PUT JSON to Origin; 20 GB egress & 200,000 HTTPS requests covered by 1 TB & 10M Always Free tier).
     - **AWS WAF (`project-f-waf`)**: **10.12 USD/month** (1 Web ACL, 1 Custom Rate Rule, 4 AWS Managed Rule Groups, 0.2M requests).
-    - **Supporting Usage-Based & Always Free Services**: Amazon Bedrock Sydney (~1.13–1.50 USD/month pay-per-token); Amazon Cognito (`< 10,000 MAU`), S3 Gateway VPC Endpoint, Standard SSM Parameter Store, CloudWatch (`< 5 GB` logs w/ 7-day retention & 3 Alarms), SNS, CloudTrail (1st Management Trail), ECR (`< 500 MB`), and SES (`< 3,000` emails in Year 1) all run at **0.00 USD/month**.
+    - **Amazon Simple Email Service (SES)**: 0.20 USD/month On-Demand (2,000 outbound emails/month) → **0.00 USD/month in Year 1** (3,000 emails/month free).
+    - **Amazon Bedrock — Anthropic Claude Haiku 4.5 (`ap-southeast-2` Sydney)**: **2.28 USD/month** (On-Demand Standard, ~1,825 requests/month at 400 avg input tokens & 150 avg output tokens per request).
+    - **Amazon Elastic Container Registry (ECR)**: 0.05 USD/month On-Demand (0.5 GB private repository storage, 0 GB data transfer) → **0.00 USD/month** (within 500 MB free tier).
+    - **Public IPv4 Address (Amazon VPC)**: **7.30 USD/month** (2 public IPv4 addresses × 730 hours/month × 0.005 USD/hour).
+    - **Always Free Supporting Services (0.00 USD/month)**: Amazon Cognito (`< 10,000 MAU`), S3 Gateway VPC Endpoint (`projectf-vpce-s3`), Standard SSM Parameter Store, CloudWatch (`< 5 GB` logs w/ 7-day retention & 3 Alarms), Amazon SNS (`< 1,000` email notifications), AWS CloudTrail (1st Management Trail), and AWS IAM OIDC.
 
 - **Total Estimate**:
-    - **Standard On-Demand (AWS Pricing Calculator)**: **64.26 USD/month** (**771.12 USD/12 months**).
-    - **Effective Monthly Cost with AWS Free Tier (62.8% reduction)**: **23.88 USD/month** *(and **0.00 USD/month** net out-of-pocket during the project under 200 USD in AWS Promotional Credits)*.
+    - **Standard On-Demand (11 Services in AWS Pricing Calculator)**: **74.09 USD/month** (**889.08 USD/12 months**).
+    - **Effective Monthly Cost with AWS Free Tier (-40.63 USD/month, 54.8% reduction)**: **33.46 USD/month** *(and **0.00 USD/month** net out-of-pocket during the project under 200 USD in AWS Promotional Credits)*.
 
 ### Cost Optimization Strategies
 - **AWS Free Tier Maximization**: Eliminates 40.38 USD/month across RDS, ALB, CloudFront, Cognito, SSM, and observability tooling.

@@ -61,7 +61,7 @@ In this hands-on, end-to-end workshop, you will architect, deploy, secure, monit
 
 ### 3.4. Cost Estimation & Operational Cost Optimization
 
-- 🔗 **Public AWS Pricing Calculator Estimate**: [https://calculator.aws/#/estimate?id=5f31132131ca3ccb257bf37bbab7d31781dd96cf](https://calculator.aws/#/estimate?id=5f31132131ca3ccb257bf37bbab7d31781dd96cf)
+- 🔗 **Public AWS Pricing Calculator Estimate**: [https://calculator.aws/#/estimate?id=75880d1b64a6228dfacdbb4d2aae89d31dc4f24f](https://calculator.aws/#/estimate?id=75880d1b64a6228dfacdbb4d2aae89d31dc4f24f)
 
 | Pricing Calculator Service | Monthly On-Demand | Applicable AWS Free Tier Deduction | Effective After Free Tier |
 | :--- | :---: | :--- | :---: |
@@ -72,7 +72,7 @@ In this hands-on, end-to-end workshop, you will architect, deploy, secure, monit
 | **Amazon CloudFront** (`1 GB` POST/PUT to Origin) | **\$0.06** | `1 TB` Out + `10M` HTTPS reqs + `2M` CF Functions Always Free | **\$0.06** |
 | **AWS Fargate** (`0.25 vCPU`, `1 GB RAM`, `730h`) | **\$13.27** | No standalone Free Tier *(`FARGATE_SPOT` cuts this 70% to ~\$3.98)* | **\$13.27** |
 | **AWS WAF** (`1 WebACL` + `1 Rate Rule` + `4 Managed Groups`) | **\$10.12** | No standalone Free Tier *(can be disabled off-season)* | **\$10.12** |
-| **SUBTOTAL (7 CALCULATOR ITEMS)** | **\$64.26 / month** | **Saves `-\$40.38 / month` (~62.8%) via AWS Free Tier** | **\$23.88 / month** |
+| **SUBTOTAL (7 CALCULATOR ITEMS)** | **\$74.09 / month** | **Saves `-\$40.38 / month` (~62.8%) via AWS Free Tier** | **\$33.46 / month** |
 
 *(Supporting services — **Cognito `<10k MAU`**, **S3 Gateway Endpoint**, **Standard SSM**, **CloudWatch `<5GB` + 3 Alarms**, **SNS**, **CloudTrail**, **ECR `<500MB`**, and **SES `<3,000 emails`** — incur **\$0.00** within Free/Always-Free tiers; **Amazon Bedrock** averages ~\$1.13–\$1.50/month pay-per-token; total out-of-pocket spend is **\$0.00/month** under the account's **\$200 AWS Promotional Credits**).*
 

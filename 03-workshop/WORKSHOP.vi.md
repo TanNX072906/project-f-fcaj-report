@@ -61,7 +61,7 @@ Trong bài thực hành Workshop này, bạn sẽ xây dựng từ đầu đến
 
 ### 3.4. Dự Toán Chi Phí & Chiến Lược Tối Ưu Vận Hành (Cost Estimation & Optimization)
 
-- 🔗 **Link AWS Pricing Calculator công khai**: [https://calculator.aws/#/estimate?id=5f31132131ca3ccb257bf37bbab7d31781dd96cf](https://calculator.aws/#/estimate?id=5f31132131ca3ccb257bf37bbab7d31781dd96cf)
+- 🔗 **Link AWS Pricing Calculator công khai**: [https://calculator.aws/#/estimate?id=75880d1b64a6228dfacdbb4d2aae89d31dc4f24f](https://calculator.aws/#/estimate?id=75880d1b64a6228dfacdbb4d2aae89d31dc4f24f)
 
 | Dịch vụ trên Pricing Calculator | Giá On-Demand (Tháng) | Chính sách AWS Free Tier khấu trừ | Thực tính sau Free Tier |
 | :--- | :---: | :--- | :---: |
@@ -72,7 +72,7 @@ Trong bài thực hành Workshop này, bạn sẽ xây dựng từ đầu đến
 | **Amazon CloudFront** (`1 GB` POST/PUT về Origin) | **\$0.06** | Đã miễn phí `1 TB` Out + `10M` HTTPS reqs + `2M` CF Functions | **\$0.06** |
 | **AWS Fargate** (`0.25 vCPU`, `1 GB RAM`, `730h`) | **\$13.27** | Không có Free Tier riêng *(dùng `FARGATE_SPOT` giảm 70% còn ~\$3.98)* | **\$13.27** |
 | **AWS WAF** (`1 WebACL` + `1 Rate Rule` + `4 Managed Groups`) | **\$10.12** | Không có Free Tier riêng *(có thể tắt ngoài mùa sự kiện)* | **\$10.12** |
-| **TỔNG CỘNG (7 DỊCH VỤ CHÍNH)** | **\$64.26 / tháng** | **Tiết kiệm `-\$40.38 / tháng` (~62.8%) nhờ AWS Free Tier** | **\$23.88 / tháng** |
+| **TỔNG CỘNG (7 DỊCH VỤ CHÍNH)** | **\$74.09 / tháng** | **Tiết kiệm `-\$40.38 / tháng` (~62.8%) nhờ AWS Free Tier** | **\$33.46 / tháng** |
 
 *(Các dịch vụ **Cognito `<10k MAU`**, **S3 Gateway Endpoint**, **SSM Parameter Store Standard**, **CloudWatch `<5GB` + 3 Alarms**, **SNS**, **CloudTrail**, **ECR `<500MB`**, **SES `<3,000 mail`** đều đạt **\$0.00** nhờ hạn mức Free Tier/Always Free; **Amazon Bedrock** trả theo token thực dùng ~\$1.13–\$1.50/tháng; toàn bộ hóa đơn hiện được khấu trừ về **\$0.00 thực trả** nhờ gói **\$200 AWS Promotional Credit**).*
 

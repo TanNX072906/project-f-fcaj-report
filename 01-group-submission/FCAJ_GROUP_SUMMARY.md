@@ -26,9 +26,9 @@ Các Câu lạc bộ sinh viên thường tổ chức 10–20 sự kiện mỗi 
 - **Tầng Vận hành & CI/CD**: Triển khai tự động không khóa tĩnh qua **GitHub Actions + AWS IAM OIDC**, quản lý bí mật bằng **SSM Parameter Store**, giám sát/cảnh báo qua **CloudWatch + SNS** và kiểm toán bằng **AWS CloudTrail**.
 
 ### 3. Tổng Kết Chi Phí Vận Hành (Cost Summary)
-- **AWS Pricing Calculator Link**: https://calculator.aws/#/estimate?id=5f31132131ca3ccb257bf37bbab7d31781dd96cf (**\$64.26 / tháng** On-Demand cơ sở; **\$771.12 / 12 tháng**).
+- **AWS Pricing Calculator Link**: https://calculator.aws/#/estimate?id=75880d1b64a6228dfacdbb4d2aae89d31dc4f24f (**\$74.09 / tháng** On-Demand cơ sở; **\$889.08 / 12 tháng**).
 - **Trong thời gian AWS Free Tier / Credits**: **~\$0.00 – \$25.80 / tháng** (được kiểm soát tự động qua **AWS Budgets**).
-- **On-Demand thực tế đầy đủ**: **~\$64.26 / tháng** cơ sở (+ ~\$1.75 Pay-per-use Bedrock/SES/ECR), tiết kiệm >\$36/tháng nhờ loại bỏ NAT Gateway bằng kiến trúc Zero-Trust Public Subnet + S3 Gateway Endpoint và dùng SSM Standard thay cho Secrets Manager.
+- **On-Demand thực tế đầy đủ**: **~\$74.09 / tháng** cơ sở (+ ~\$1.75 Pay-per-use Bedrock/SES/ECR), tiết kiệm >\$36/tháng nhờ loại bỏ NAT Gateway bằng kiến trúc Zero-Trust Public Subnet + S3 Gateway Endpoint và dùng SSM Standard thay cho Secrets Manager.
 
 ---
 
@@ -53,6 +53,6 @@ University clubs run dozens of recurring events annually using fragmented spread
 - **Keyless DevSecOps & Governance**: **GitHub Actions + AWS IAM OIDC** deployments with ECS Circuit Breaker rollback, **SSM Parameter Store** `SecureString` injection, **CloudWatch + SNS** operational alerts, and **AWS CloudTrail** multi-region auditing.
 
 ### 3. Cost Efficiency Summary
-- **AWS Pricing Calculator Estimate**: https://calculator.aws/#/estimate?id=5f31132131ca3ccb257bf37bbab7d31781dd96cf (**\$64.26 / month** baseline On-Demand; **\$771.12 / 12 months**).
+- **AWS Pricing Calculator Estimate**: https://calculator.aws/#/estimate?id=75880d1b64a6228dfacdbb4d2aae89d31dc4f24f (**\$74.09 / month** baseline On-Demand; **\$889.08 / 12 months**).
 - **With AWS Free Tier / Promotional Credits**: **~\$0.00 – \$25.80 / month** (monitored via **AWS Budgets** & **Cost Explorer**).
-- **Post-Free-Tier On-Demand (FinOps Baseline)**: **~\$64.26 / month** (+ ~\$1.75 usage-based Bedrock/SES/ECR), saving over \$36/month by replacing NAT Gateways with Prefix-Locked Security Groups + S3 Gateway Endpoints and using Standard SSM Parameters instead of Secrets Manager.
+- **Post-Free-Tier On-Demand (FinOps Baseline)**: **~\$74.09 / month** (+ ~\$1.75 usage-based Bedrock/SES/ECR), saving over \$36/month by replacing NAT Gateways with Prefix-Locked Security Groups + S3 Gateway Endpoints and using Standard SSM Parameters instead of Secrets Manager.
