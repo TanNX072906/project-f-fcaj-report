@@ -26,10 +26,11 @@ docs/fcaj-report/
 │   ├── BLOG_02_FINOPS_ECS_FARGATE_OPTIMIZATION.en.md# Blog 2 (EN)
 │   ├── BLOG_03_BEDROCK_TIER_ROUTING_FALLBACK.vi.md  # Blog 3 (VI): Định tuyến AI đa tầng trên Amazon Bedrock
 │   └── BLOG_03_BEDROCK_TIER_ROUTING_FALLBACK.en.md  # Blog 3 (EN)
-└── 05-individual-template/                          # [KHUNG CÁ NHÂN TỰ VIẾT — KHÔNG ĐƯỢC TRÙNG LẶP]
-    ├── INDIVIDUAL_REPORT_TEMPLATE.vi.md             # Thông tin SV, Worklog 12 tuần, 3 Events, Self-eval (VI)
-    └── INDIVIDUAL_REPORT_TEMPLATE.en.md             # Individual Report Template: Worklog, Events, Self-eval (EN)
+├── 05-individual-template/                          # [KHUNG CÁ NHÂN TỰ VIẾT — KHÔNG ĐƯỢC TRÙNG LẶP]
+│   ├── INDIVIDUAL_REPORT_TEMPLATE.vi.md             # Thông tin SV, Worklog 12 tuần, 3 Events, Self-eval (VI)
+│   └── INDIVIDUAL_REPORT_TEMPLATE.en.md             # Individual Report Template: Worklog, Events, Self-eval (EN)
 ├── 06-PERSONAL_HUGO_WORKSHOP_AUDIT.md               # Báo cáo kiểm toán chi tiết kho Hugo cá nhân (../workshop)
+└── 07-aws-configs/                                  # Bộ cấu hình JSON/Draw.io chuẩn hóa đi kèm bài Lab
 ```
 
 ---
