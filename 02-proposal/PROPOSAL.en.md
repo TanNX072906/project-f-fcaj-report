@@ -25,7 +25,7 @@ The platform standardizes collaboration across four core club departments (`HR`,
 ### 3. Solution Architecture
 The architecture spans two Availability Zones (`ap-southeast-1a` and `ap-southeast-1b`) in Singapore with cross-region GenAI inference in Sydney (`ap-southeast-2`), deployed automatically through a keyless **GitHub Actions + AWS IAM OIDC** pipeline:
 
-![Project F AWS Cloud Architecture](/images/2-Proposal/project-f-architecture.png)
+![Project F AWS Cloud Architecture](../images/2-proposal/project-f-architecture.png)
 
 *(Official AWS Architecture Diagram XML: [project-f-architecture.xml](/attachments/project-f-architecture.xml) | Live Production URL: [https://d1tfb39o1ucbfq.cloudfront.net](https://d1tfb39o1ucbfq.cloudfront.net))*
 

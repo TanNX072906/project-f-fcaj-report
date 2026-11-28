@@ -40,17 +40,17 @@ Backend không phải tiếp nhận toàn bộ nội dung file trong luồng dir
 
 ### 2. Đặt luồng upload vào bối cảnh Project F
 
-![Sơ đồ AWS Project F: CloudFront phân phối frontend, EC2 chạy Spring Boot, RDS lưu dữ liệu và S3 lưu file ứng dụng](../images/4-blogs/blog4/project-f-aws-architecture.png)
+![Luồng upload S3 bằng Pre-signed URL: browser xin URL từ EC2, upload trực tiếp lên S3, xác nhận file và lưu metadata vào RDS](../images/4-blogs/blog4/s3-presigned-upload-flow.png)
 
-*Sơ đồ Project F do tác giả cung cấp. Bucket S3 phía trên là origin frontend của CloudFront; phần chữ RDS cạnh icon S3 đó bị ghi nhầm. RDS thực tế nằm trong private subnet. Bài viết tập trung vào luồng giữa browser, EC2, S3 lưu file và dữ liệu tài liệu trong RDS.*
+*Sơ đồ minh họa riêng cho bài blog, đánh số theo bảy bước bên dưới. EC2 được dùng làm ví dụ nơi chạy backend Spring Boot; đây không phải sơ đồ triển khai tổng thể của Project F. Với backend chạy trên ECS Fargate, nguyên tắc upload trực tiếp vẫn tương tự nhưng ứng dụng sử dụng IAM Task Role thay cho EC2 Instance Profile.*
 
 Các thành phần liên quan đến bài toán upload:
 
 | Thành phần | Vai trò trong luồng |
 | :--- | :--- |
 | **Frontend / Browser** | Chọn file, xin quyền upload, gửi file và hiển thị kết quả. |
-| **Amazon EC2 — Spring Boot** | Kiểm tra quyền, tạo object key, ký URL và xử lý xác nhận. |
-| **IAM Role / Instance Profile** | Cấp quyền AWS phù hợp cho ứng dụng trên EC2, không cần hardcode access key. |
+| **Amazon EC2 — Spring Boot (ví dụ trong hình)** | Chạy backend để kiểm tra quyền, tạo object key, ký URL và xử lý xác nhận. |
+| **IAM Role / EC2 Instance Profile** | Cấp quyền AWS phù hợp cho backend minh họa trên EC2, không cần hardcode access key. |
 | **Amazon S3 — Application files** | Nhận và lưu nội dung file trong bucket private. |
 | **Amazon RDS for PostgreSQL** | Lưu metadata và quan hệ giữa file với tài liệu, hóa đơn hoặc sự kiện. |
 
@@ -68,7 +68,7 @@ Luồng chính có thể chia thành bảy bước:
 | :--- | :--- | :--- |
 | **1** | Frontend xin URL, gửi thông tin file và ngữ cảnh sự kiện. | Backend kiểm tra người dùng có được thêm file vào đúng sự kiện hay không. |
 | **2** | Backend tạo object key và trả URL ký sẵn. | Xác định nơi lưu và cấp quyền upload có thời hạn. Có thể lưu phiên `PENDING` trước khi trả URL. |
-| **3** | Frontend `PUT` file trực tiếp lên S3. | Nội dung file không đi qua EC2 để được chuyển tiếp. |
+| **3** | Frontend `PUT` file trực tiếp lên S3. | Nội dung file không đi qua backend để được chuyển tiếp. |
 | **4** | Sau khi PUT thành công, frontend gọi API xác nhận. | Báo cho ứng dụng biết lần upload nào đã hoàn tất. |
 | **5** | Backend tra phiên và kiểm tra object bằng `HeadObject`. | Đối chiếu sự tồn tại, kích thước và metadata với thông tin dự kiến. |
 | **6** | Backend lưu tham chiếu tài liệu vào RDS nếu hợp lệ. | Gắn object key với đúng dữ liệu nghiệp vụ. |
@@ -138,5 +138,6 @@ Mọi người thường dùng API xác nhận từ frontend hay sự kiện S3 
 - [AWS — HeadObject API](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadObject.html)
 - [AWS — Configuring cross-origin resource sharing (CORS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/enabling-cors-examples.html)
 - [AWS — IAM roles for Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html)
+- [AWS — Amazon ECS task IAM role](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html)
 
 #AWS #AWSStudyGroup #AmazonS3 #PresignedURL #SpringBoot #CloudSecurity

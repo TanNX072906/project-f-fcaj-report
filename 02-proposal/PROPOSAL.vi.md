@@ -25,7 +25,7 @@ Giải pháp chuẩn hóa quy trình làm việc cho 4 Ban chuyên môn (`HR`, `
 ### 3. Kiến trúc giải pháp
 Để giải quyết triệt để tình trạng dữ liệu phân tán qua các nhiệm kỳ, tắc nghẽn xử lý tệp hóa đơn/ấn phẩm dung lượng lớn và khối lượng tổng hợp khảo sát thủ công nặng nề trong ngân sách tối thiểu của một CLB sinh viên, **Project F** áp dụng kiến trúc **AWS Cloud-Native** tách biệt rõ 4 lớp chức năng: phân phối giao diện tại biên (**CloudFront + S3**), tách tải tệp nặng trực tiếp về kho lưu trữ (**S3 Pre-signed URL**), xử lý nghiệp vụ co giãn theo mùa cao điểm (**ECS Fargate Auto Scaling + Amazon RDS**), và tổng hợp thông tin tự động theo lượt gọi (**Amazon Bedrock** xuyên vùng tại Sydney). Toàn bộ hệ thống vận hành trên 2 Availability Zones (`ap-southeast-1a`, `ap-southeast-1b`) tại Region Singapore (`ap-southeast-1`) và được tự động hóa phát hành qua **GitHub Actions + AWS IAM OIDC**:
 
-![Project F AWS Cloud Architecture](/images/2-Proposal/project-f-architecture.png)
+![Project F AWS Cloud Architecture](../images/2-proposal/project-f-architecture.png)
 
 *(Bản vẽ kiến trúc gốc chuẩn AWS Icons: [project-f-architecture.xml](/attachments/project-f-architecture.xml) | Sản phẩm chạy thực tế: [https://d1tfb39o1ucbfq.cloudfront.net](https://d1tfb39o1ucbfq.cloudfront.net))*
 

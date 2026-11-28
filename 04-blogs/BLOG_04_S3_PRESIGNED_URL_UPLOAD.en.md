@@ -40,17 +40,17 @@ The backend no longer receives the entire file body in this direct-upload flow. 
 
 ### 2. Placing the Upload Flow in Project F's Context
 
-![Project F AWS diagram: CloudFront delivers the frontend, EC2 runs Spring Boot, RDS stores business data, and S3 stores application files](../images/4-blogs/blog4/project-f-aws-architecture.png)
+![S3 presigned upload flow: the browser requests a URL from EC2, uploads directly to S3, confirms the file, and stores metadata in RDS](../images/4-blogs/blog4/s3-presigned-upload-flow.png)
 
-*Project F diagram supplied by the author. The upper S3 bucket is the CloudFront frontend origin; the RDS text beside that S3 icon is mislabeled. The actual RDS resources are inside the private subnets. This article focuses on the browser, EC2, application-file S3 bucket, and document information in RDS.*
+*A dedicated illustration for this blog, numbered to match the seven steps below. EC2 is used as an example host for the Spring Boot backend; this is not Project F's overall deployment diagram. With a backend running on ECS Fargate, the direct-upload principle remains similar, but the application uses an IAM Task Role instead of an EC2 Instance Profile.*
 
 The components relevant to uploads are:
 
 | Component | Role in the Flow |
 | :--- | :--- |
 | **Frontend / Browser** | Selects a file, requests upload permission, transfers the file, and displays the result. |
-| **Amazon EC2 — Spring Boot** | Checks permissions, creates object keys, signs URLs, and handles confirmation. |
-| **IAM Role / Instance Profile** | Grants appropriate AWS permissions to the EC2 application without hardcoded access keys. |
+| **Amazon EC2 — Spring Boot (illustrated example)** | Runs the backend that checks permissions, creates object keys, signs URLs, and handles confirmation. |
+| **IAM Role / EC2 Instance Profile** | Grants appropriate AWS permissions to the illustrated EC2 backend without hardcoded access keys. |
 | **Amazon S3 — Application files** | Receives and stores file contents in a private bucket. |
 | **Amazon RDS for PostgreSQL** | Stores metadata and relationships between files and documents, receipts, or events. |
 
@@ -68,7 +68,7 @@ The main flow can be divided into seven steps:
 | :--- | :--- | :--- |
 | **1** | The frontend requests a URL with file information and event context. | The backend checks whether the user may add a file to that event. |
 | **2** | The backend creates an object key and returns a signed URL. | Establishes the storage location and time-limited upload authorization. A `PENDING` upload session can be recorded before returning the URL. |
-| **3** | The frontend uploads directly to S3 using `PUT`. | The file body does not pass through EC2 for forwarding. |
+| **3** | The frontend uploads directly to S3 using `PUT`. | The file body does not pass through the backend for forwarding. |
 | **4** | After a successful PUT, the frontend calls a confirmation API. | Tells the application which upload has completed. |
 | **5** | The backend looks up the session and checks the object using `HeadObject`. | Compares existence, size, and metadata with the expected information. |
 | **6** | The backend saves a document reference in RDS if the checks pass. | Associates the object key with the correct business record. |
@@ -138,5 +138,6 @@ Do you use frontend confirmation APIs or S3 events for post-upload processing? H
 - [AWS — HeadObject API](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadObject.html)
 - [AWS — Configuring cross-origin resource sharing (CORS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/enabling-cors-examples.html)
 - [AWS — IAM roles for Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html)
+- [AWS — Amazon ECS task IAM role](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html)
 
 #AWS #AWSStudyGroup #AmazonS3 #PresignedURL #SpringBoot #CloudSecurity
