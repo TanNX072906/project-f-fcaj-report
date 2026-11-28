@@ -7,7 +7,7 @@ pre: "<b>5.1. </b>"
 
 ## Kiến trúc
 
-![Ảnh sơ đồ kiến trúc hệ thống](../../../static/images/5-Workshop/5.1-Workshop-overview/project-f-architecture.png)
+![Ảnh sơ đồ kiến trúc hệ thống](/images/2-proposal/project-f-architecture.png)
 
 Ứng dụng chính đặt tại Singapore (`ap-southeast-1`). Cấu hình Bedrock Runtime gọi từ Sydney (`ap-southeast-2`) bằng APAC inference profiles. RDS dùng Single-AZ. ECS có thể tăng từ 1 đến 2 task theo tải, nên một task thường trực không đồng nghĩa dự phòng chủ động hai AZ.
 

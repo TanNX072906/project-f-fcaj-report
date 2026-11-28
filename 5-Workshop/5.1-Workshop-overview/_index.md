@@ -7,7 +7,7 @@ pre: "<b>5.1. </b>"
 
 ## Architecture
 
-![Architecture Diagram](../../../static/images/5-Workshop/5.1-Workshop-overview/project-f-architecture.png)
+![Architecture Diagram](/images/2-proposal/project-f-architecture.png)
 
 The main stack runs in Singapore (`ap-southeast-1`). Bedrock Runtime is configured in Sydney (`ap-southeast-2`) with APAC inference profiles. RDS uses Single-AZ. ECS can scale from one task to two under load, so the baseline does not provide active two-AZ redundancy.
 

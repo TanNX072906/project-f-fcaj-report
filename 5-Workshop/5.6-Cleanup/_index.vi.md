@@ -124,7 +124,7 @@ Sau khi bạn đã hoàn tất thực hành và thu thập đầy đủ ảnh ch
 3. **Xóa IAM Roles, Custom Policies và OIDC Provider của bài lab**:
    - Mở dịch vụ **`IAM`**:
      - Chọn **`Roles`** → tìm và xóa `project-f-ecs-task-role`, `ProjectF-GitHubActions-DeployRole` (và inline policy `ProjectF-SSM-ReadSecrets` trong `ecsTaskExecutionRole`).
-     - Chọn **`Policies`** → lọc theo `Customer managed` → gỡ và xóa `ProjectF-EcsPassRole-Policy`.
+     - Chọn **`Policies`** → lọc theo `Customer managed` → gỡ và xóa `ProjectF-Workshop-Dev-Policy`.
      - Chọn **`Identity providers`** → nếu bạn không dùng GitHub OIDC cho dự án nào khác trên tài khoản này, tích chọn `token.actions.githubusercontent.com` và bấm **`Delete`**.
 
 ![Xóa CloudWatch Alarms, Log Group, SNS Topic và các IAM Roles của bài lab](/images/5-Workshop/5.6-Cleanup/07-cleanup-cloudwatch-sns-iam.png)
