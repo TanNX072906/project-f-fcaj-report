@@ -1,37 +1,16 @@
 ---
-title : "Dọn dẹp tài nguyên"
-date : 2024-01-01
-weight : 6
-chapter : false
-pre : " <b> 5.6. </b> "
+title: "Dọn dẹp tài nguyên"
+weight: 6
+chapter: false
+pre: "<b>5.6. </b>"
 ---
 
-#### Dọn dẹp tài nguyên
+Chỉ dọn tài nguyên được tạo riêng cho lab. Kiểm tra tài khoản, Region và tag trước khi xóa. Lưu nhật ký và quyết định giữ snapshot hoặc dữ liệu cần cho buổi báo cáo.
 
-Xin chúc mừng bạn đã hoàn thành xong lab này!
-Trong lab này, bạn đã học về các mô hình kiến trúc để truy cập Amazon S3 mà không sử dụng Public Internet.
-
-+ Bằng cách tạo Gateway endpoint, bạn đã cho phép giao tiếp trực tiếp giữa các tài nguyên EC2 và Amazon S3, mà không đi qua Internet Gateway.
-Bằng cách tạo Interface endpoint, bạn đã mở rộng kết nối S3 đến các tài nguyên chạy trên trung tâm dữ liệu trên chỗ của bạn thông qua AWS Site-to-Site VPN hoặc Direct Connect.
-
-#### Dọn dẹp
-1. Điều hướng đến Hosted Zones trên phía trái của bảng điều khiển Route 53. Nhấp vào tên của  s3.us-east-1.amazonaws.com zone. Nhấp vào Delete và xác nhận việc xóa bằng cách nhập từ khóa "delete".
-
-![hosted zone](/images/5-Workshop/5.6-Cleanup/delete-zone.png)
-
-2. Disassociate Route 53 Resolver Rule - myS3Rule from "VPC Onprem" and Delete it. 
-
-![hosted zone](/images/5-Workshop/5.6-Cleanup/vpc.png)
-
-4.Mở console của CloudFormation và xóa hai stack CloudFormation mà bạn đã tạo cho bài thực hành này:
-+ PLOnpremSetup
-+ PLCloudSetup
-
-![delete stack](/images/5-Workshop/5.6-Cleanup/delete-stack.png)
-
-5. Xóa các S3 bucket
-
-+ Mở bảng điều khiển S3
-+ Chọn bucket chúng ta đã tạo cho lab, nhấp chuột và xác nhận là empty. Nhấp Delete và xác nhận delete.
-+ 
-![delete s3](/images/5-Workshop/5.6-Cleanup/delete-s3.png)
+1. Gỡ Web ACL khỏi CloudFront, vô hiệu hóa distribution, chờ trạng thái **Deployed**, rồi xóa distribution, OAC và Web ACL của lab.
+2. Gỡ chính sách ECS autoscaling, hạ desired count về 0 và xóa ECS service. Chờ task dừng trước khi dọn ECS cluster, ALB, target group và ECR của lab.
+3. Xóa RDS sau khi đã giữ bản sao cần thiết và xử lý deletion protection. Ghi lại snapshot cần giữ vì snapshot và backup có thể tiếp tục phát sinh chi phí.
+4. Dừng CloudTrail của lab trước khi dọn bucket audit. Dọn bucket frontend, tệp và audit sau khi sao lưu theo nhu cầu. Với bucket có versioning, kiểm tra phiên bản cũ và delete marker.
+5. Xóa Cognito pool, tham số SSM, alarm, SNS topic, log group và IAM role chuyên dụng. Chỉ gỡ SES identity nếu identity được tạo riêng cho lab và không còn phụ thuộc.
+6. Xóa S3 gateway endpoint, security group, route chứa tài nguyên đã xóa, subnet, Internet Gateway và VPC của lab. Kiểm tra ENI phụ thuộc nếu có lỗi.
+7. Đối chiếu tài nguyên còn lại và chi phí trong Billing, gồm public IPv4, snapshot, ECR image và log retention. Giữ AWS Budget đến khi số liệu chi phí đã cập nhật.

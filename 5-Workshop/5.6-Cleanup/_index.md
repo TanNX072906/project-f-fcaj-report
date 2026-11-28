@@ -1,32 +1,16 @@
 ---
-title : "Clean up"
-date : 2024-01-01
-weight : 6
-chapter : false
-pre : " <b> 5.6. </b> "
+title: "Cleanup"
+weight: 6
+chapter: false
+pre: "<b>5.6. </b>"
 ---
-Congratulations on completing this workshop! 
-In this workshop, you learned architecture patterns for accessing Amazon S3 without using the Public Internet. 
-+ By creating a gateway endpoint, you enabled direct communication between EC2 resources and Amazon S3, without traversing an Internet Gateway. 
-+ By creating an interface endpoint you extended S3 connectivity to resources running in your on-premises data center via AWS Site-to-Site VPN or Direct Connect. 
 
-#### clean up
-1. Navigate to Hosted Zones on the left side of Route 53 console. Click the name of *s3.us-east-1.amazonaws.com* zone. Click Delete and confirm deletion by typing delete. 
+Clean up only resources dedicated to the lab. Confirm the account, Regions, and tags before deletion. Export the evidence and decide which snapshots and data are needed for the presentation.
 
-![hosted zone](/images/5-Workshop/5.6-Cleanup/delete-zone.png)
-
-2. Disassociate the Route 53 Resolver Rule - myS3Rule from "VPC Onprem" and Delete it. 
-
-![hosted zone](/images/5-Workshop/5.6-Cleanup/vpc.png)
-
-4. Open the CloudFormation console  and delete the two CloudFormation Stacks that you created for this lab:
-+ PLOnpremSetup
-+ PLCloudSetup
-
-![delete stack](/images/5-Workshop/5.6-Cleanup/delete-stack.png)
-
-5. Delete S3 buckets
-+ Open S3 console
-+ Choose the bucket we created for the lab, click and confirm empty. Click delete and confirm delete.
-
-![delete s3](/images/5-Workshop/5.6-Cleanup/delete-s3.png)
+1. Disassociate the Web ACL, disable CloudFront, wait for **Deployed**, and then delete the lab distribution, OAC, and Web ACL.
+2. Remove ECS scaling policies, set desired tasks to zero, and delete the service. Wait for tasks to stop before removing the lab cluster, ALB, target group, and ECR repository.
+3. Delete RDS after retaining any needed backup and addressing deletion protection. Record snapshots to keep, since snapshots and backups may continue to incur charges.
+4. Stop the lab CloudTrail before emptying the audit bucket. Clean up the frontend, file, and audit buckets after exporting data as needed. Check older versions and delete markers for versioned buckets.
+5. Remove the dedicated Cognito pool, SSM parameters, alarms, SNS topic, log group, and IAM roles. Remove the SES identity only if it was created for the lab and has no remaining dependents.
+6. Remove the S3 gateway endpoint, security groups, dependent routes, subnets, Internet Gateway, and VPC. Check attached ENIs if deletion is blocked.
+7. Review remaining resources and Billing for public IPv4 addresses, snapshots, images, and retained logs. Keep the AWS Budget until billing data has caught up.

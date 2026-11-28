@@ -1,19 +1,35 @@
 ---
-title : "Giới thiệu"
-date : 2024-01-01 
-weight : 1
-chapter : false
-pre : " <b> 5.1. </b> "
+title: "Tổng quan và chi phí"
+weight: 1
+chapter: false
+pre: "<b>5.1. </b>"
 ---
 
-#### Giới thiệu về VPC Endpoint
+## Kiến trúc
 
-+ Điểm cuối VPC (endpoint) là thiết bị ảo. Chúng là các thành phần VPC có thể mở rộng theo chiều ngang, dự phòng và có tính sẵn sàng cao. Chúng cho phép giao tiếp giữa tài nguyên điện toán của bạn và dịch vụ AWS mà không gây ra rủi ro về tính sẵn sàng.
-+ Tài nguyên điện toán đang chạy trong VPC có thể truy cập Amazon S3 bằng cách sử dụng điểm cuối Gateway. Interface Endpoint  PrivateLink có thể được sử dụng bởi tài nguyên chạy trong VPC hoặc tại TTDL.
+```text
+Trình duyệt -> CloudFront + WAF -> S3 web riêng tư (OAC)
+                              -> /api/* -> ALB -> ECS Fargate -> RDS PostgreSQL
+Trình duyệt -> S3 tệp riêng tư qua URL ký trước do Spring Boot cấp
+ECS -> Cognito, SES, SSM và Bedrock Runtime
+```
 
-#### Tổng quan về workshop
-Trong workshop này, bạn sẽ sử dụng hai VPC.
-+ **"VPC Cloud"** dành cho các tài nguyên cloud như Gateway endpoint và EC2 instance để kiểm tra.
-+ **"VPC On-Prem"** mô phỏng môi trường truyền thống như nhà máy hoặc trung tâm dữ liệu của công ty. Một EC2 Instance chạy phần mềm StrongSwan VPN đã được triển khai trong "VPC On-prem" và được cấu hình tự động để thiết lập đường hầm VPN Site-to-Site với AWS Transit Gateway. VPN này mô phỏng kết nối từ một vị trí tại TTDL (on-prem) với AWS cloud. Để giảm thiểu chi phí, chỉ một phiên bản VPN được cung cấp để hỗ trợ workshop này. Khi lập kế hoạch kết nối VPN cho production workloads của bạn, AWS khuyên bạn nên sử dụng nhiều thiết bị VPN để có tính sẵn sàng cao.
+Ứng dụng chính đặt tại Singapore (`ap-southeast-1`). Cấu hình Bedrock Runtime gọi từ Sydney (`ap-southeast-2`) bằng APAC inference profiles. RDS dùng Single-AZ. ECS có thể tăng từ 1 đến 2 task theo tải, nên một task thường trực không đồng nghĩa dự phòng chủ động hai AZ.
 
-![overview](/images/5-Workshop/5.1-Workshop-overview/diagram1.png)
+## Ước tính chi phí
+
+Bảng dùng số liệu trong bản xuất AWS Pricing Calculator của nhóm. Đơn vị USD/tháng, trước credit và phụ thuộc giả định tải.
+
+| Hạng mục | USD/tháng |
+|---|---:|
+| Fargate | 13.27 |
+| ALB | 18.63 |
+| RDS PostgreSQL | 21.01 |
+| WAF | 10.12 |
+| Public IPv4 | 7.30 |
+| S3, truyền dữ liệu, CloudFront, SES, Bedrock và tác vụ khác trong bản tính | 3.76 |
+| **Tổng trong bản xuất** | **74.09** |
+
+Khi chạy lab, cập nhật số IPv4, giờ Fargate, LCU, dung lượng RDS và lượng token theo tài khoản của bạn. Kiểm tra credit và hạn mức trực tiếp trong Billing.
+
+[Kiến trúc Project F](https://github.com/kazetani-SE/Project-F/blob/main/docs/ARCHITECTURE_AND_AWS.md) · [AWS Pricing Calculator](https://calculator.aws/)
