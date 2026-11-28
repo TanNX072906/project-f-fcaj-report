@@ -1,14 +1,24 @@
 ---
-title: "RDS PostgreSQL and schema"
+title: "RDS PostgreSQL and schema initialization"
 weight: 2
 chapter: false
 pre: "<b>5.3.2. </b>"
 ---
 
-1. In **RDS → Subnet groups**, create a DB subnet group from both private subnets. Create encrypted Single-AZ PostgreSQL 18 as documented, set **Public access** to **No**, and attach the RDS security group. Set the database name to `project_f_db`.
-2. Use an administration session with private network access to RDS. Remove any temporary 5432 rule granted to the administration tool's security group after setup. Take a snapshot before upgrading an existing database.
-3. Prepare the Cognito-compatible business schema and migrations for the chosen commit. Supabase Auth and permission migrations reference `auth.users` or Supabase-specific roles. For a fresh RDS database, prepare and validate a compatible baseline on a disposable database first. The repository's Cognito script assumes `club_members` and `auth_user_id` already exist. The repository does not provide a verified single-command clean RDS bootstrap for the full chain.
-4. After the baseline is present, apply the Cognito script using `psql -v ON_ERROR_STOP=1 --single-transaction -f docs/aws/rds-cognito-auth-migration.sql` while targeting the correct database. Confirm the JDBC role has the required business grants and execute access to the three linking functions. Review execute grants on the `SECURITY DEFINER` functions before exposing the service.
-5. Check `club_members.auth_user_id`, `event_feedback_ai_reports`, the event-role enum, and the `projectf_private` functions. Configure TLS for JDBC and verify connectivity from the ECS network.
+## Step 1. Create the DB subnet group
+Open **RDS → Subnet groups → Create DB subnet group**. Select `projectf-vpc` and both private subnets in different Availability Zones.
 
-[RDS Cognito migration](https://github.com/kazetani-SE/Project-F/blob/main/docs/aws/rds-cognito-auth-migration.sql)
+## Step 2. Create the PostgreSQL instance
+Choose **Standard create**, PostgreSQL 18, the sandbox or development template available to your account, and a single instance such as `db.t4g.micro`. Use General Purpose SSD, set the instance identifier to `project-f-database-1`, and enter the master username and password. Select the lab VPC, DB subnet group, and `rds-sg`. Use port 5432 and create `project_f_db` as the initial database. Record the endpoint after the instance becomes available.
+
+## Step 3. Load the SQL files
+Connect using DBeaver or pgAdmin with the RDS endpoint, port 5432, database `project_f_db`, and the configured credentials. Use a connection from within the VPC, such as a bastion or tunnel, for a private DB. In the SQL editor, execute `database/init_database.sql` on the empty database, then execute `database/seed.sql` if the lab needs demo data. Refresh the schema explorer and verify that the tables and sample rows appear.
+
+## Step 4. Remove temporary database access
+In `rds-sg`, remove any temporary inbound rule for the administrator's IP. Keep TCP 5432 from `projectf-ecs-sg`. If public access was temporarily enabled under the lab procedure, modify the instance and set **Public access** to **No**.
+
+<!-- Screenshot: Create rds subnet group (/images/5-Workshop/5.3-Network-and-Database/06-create-rds-subnet-group.png) -->
+
+<!-- Screenshot: Create rds postgres instance (/images/5-Workshop/5.3-Network-and-Database/07-create-rds-postgres-instance.png) -->
+
+<!-- Screenshot: Dbeaver run init and seed sql (/images/5-Workshop/5.3-Network-and-Database/08-dbeaver-run-init-and-seed-sql.png) -->

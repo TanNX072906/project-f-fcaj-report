@@ -1,34 +1,36 @@
 ---
-title: "Validation and demo"
+title: "Validation, monitoring, and demo"
 weight: 5
 chapter: false
 pre: "<b>5.5. </b>"
 ---
 
-## Pre-demo checks
+## Step 1. Verify ECS and ALB health
+Verify that the ECS service has a running and healthy task, and that the IP target on port 8080 is healthy. Open the CloudFront HTTPS URL and `/api/v3/api-docs` (or `/api/swagger-ui/index.html`). Record the observed status of the direct ALB connection as part of the security-group validation.
 
-Set `SITE_URL` to the lab distribution's HTTPS URL.
+## Step 2. Demonstrate five core features
 
-```bash
-curl -fsS -o /dev/null -w '%{http_code}\n' "$SITE_URL/"
-curl -fsS -o /dev/null -w '%{http_code}\n' "$SITE_URL/api/v3/api-docs"
-curl -sS -o /dev/null -w '%{http_code}\n' "$SITE_URL/api/v1/auth/me"
-```
+| Step | Action | Expected result |
+|---|---|---|
+| 1 | Provision a test club member as an administrator | Cognito creates the user, SES sends the temporary password, and PostgreSQL records the Cognito linkage. |
+| 2 | Sign in as the test member with the provided credentials | The Cognito-backed login returns a JWT and opens the event page. |
+| 3 | Upload a PDF under 5 MB from Documents or Expenses with DevTools open | The API issues a presigned URL, the browser sends a direct S3 PUT, and the application saves metadata. |
+| 4 | Reload a deep event link | The CloudFront function serves the SPA route and API requests keep their HTTP statuses. |
+| 5 | Generate an AI report for an event with sample feedback | The application generates the analysis and stores the snapshot in `event_feedback_ai_reports`. |
 
-Expect `200`, `200`, and `401`, respectively. Verify healthy ALB targets and the expected ECS task count. OpenAPI verifies routing, while signing in exercises the application's data connection.
+## Step 3. Configure monitoring and alerts
 
-## Demo script
+### 3.1 SNS
+Create the **Standard** topic `project-f-ops-alerts`. Add an email subscription and confirm it from the inbox.
 
-| Action | Expected result and evidence |
-|---|---|
-| Sign in as a test member and open an event | The event page loads. Record the commit and demo timestamp. |
-| Upload a sample PDF in Documents as an authorized user | Network shows the signing request, a successful S3 PUT, and the document-save request. Redact tokens and signed URLs. |
-| Attempt a document write as an event organizer with ordinary club membership | The API returns `403`. Record the account's role alongside the result. |
-| Reload an event route | The SPA loads at the deep link. Verify API failures retain JSON and their HTTP status. |
-| If AI is enabled, generate a report from synthetic feedback | Record the status, provider, and latency from actual logs or results. |
+### 3.2 CloudWatch
+Create a CloudWatch alarm for the ALB's `HTTPCode_ELB_5XX_Count`. Use **Sum**, a five-minute period, and threshold **greater than or equal to 5**. Send alarm notifications to `project-f-ops-alerts` and save it as `project-f-alb-5xx-errors`. Configure CPU monitoring as appropriate for the lab.
 
-## Monitoring
+### 3.3 Optional CloudTrail
+Create `project-f-audit-trail` with a dedicated S3 bucket and management events enabled. Confirm that logging starts.
 
-Inspect ECS logs in CloudWatch. Create ALB 5xx and ECS/RDS CPU alarms tied to an SNS topic with a confirmed email subscription. Use a dedicated lab alarm for notification testing. If you configure CloudTrail, send management events to a dedicated audit bucket and restrict log access.
+<!-- Screenshot: Verify alb healthy and cloudfront ui (/images/5-Workshop/5.5-Validation-and-Demo/01-verify-alb-healthy-and-cloudfront-ui.png) -->
 
-**Evidence to add after the lab** includes the demo URL, target health, a redacted upload trace, and a backup recording.
+<!-- Screenshot: Demo presigned upload and cognito ses (/images/5-Workshop/5.5-Validation-and-Demo/02-demo-presigned-upload-and-cognito-ses.png) -->
+
+<!-- Screenshot: Cloudwatch alarm and sns (/images/5-Workshop/5.5-Validation-and-Demo/03-cloudwatch-alarm-and-sns.png) -->
