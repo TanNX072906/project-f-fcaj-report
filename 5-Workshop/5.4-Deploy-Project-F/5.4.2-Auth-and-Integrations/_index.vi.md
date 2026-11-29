@@ -14,12 +14,17 @@ Trước khi khởi chạy container Backend trên ECS Fargate ở mục `5.4.3`
 **Project F** sử dụng mô hình xác thực qua Backend (`AdminInitiateAuth` và `AdminCreateUser`), nên chúng ta sẽ cấu hình User Pool cho phép đăng nhập bằng Email và bật luồng xác thực mật khẩu cho App Client:
 
 1. Trên thanh tìm kiếm **AWS Management Console** (Region **`Asia Pacific (Singapore) ap-southeast-1`**), bạn gõ **`Cognito`** và mở dịch vụ **Amazon Cognito**.
+![Tìm cognito](/images/5-Workshop/5.4-deploy/4.2.1.1-search.png)
 2. Tại trang **User pools**, bấm nút màu cam **`Create user pool`**:
    - **Application type**: Chọn **`Single-page application (SPA)`** (hoặc **`Traditional web application`** without client secret).
    - **Name your application**: Điền `project-f-web-client`.
    - **Options for sign-in identifiers**: Tích chọn **`Email`**.
    - **Required attributes for sign-up**: Chọn **`email`**.
    - Bấm nút **`Create user directory`** (hoặc đi qua các bước wizard với thiết lập **No MFA**, **Self-registration: Disabled / Only allow administrators to create users**, và đặt tên User Pool là `project-f-user-pool`).
+   ![Tạo cognito](/images/5-Workshop/5.4-deploy/4.2.1.2-create.png)
+   ![Tạo cognito](/images/5-Workshop/5.4-deploy/4.2.2.1-cognito.png)
+   ![Tạo cognito](/images/5-Workshop/5.4-deploy/4.2.2.2-cognito.png)
+    ![Tạo cognito](/images/5-Workshop/5.4-deploy/4.2.2.3-cognito.png)
 3. Sau khi User Pool được tạo xong:
    - Tại trang **Overview** của User Pool, bạn copy lại **`User pool ID`** (ví dụ: `ap-southeast-1_xxxxxxxxx`).
    - Ở menu bên trái, bạn chọn **`App clients`** → bấm vào **`project-f-web-client`**:
@@ -31,8 +36,10 @@ Trước khi khởi chạy container Backend trên ECS Fargate ở mục `5.4.3`
        - **`ALLOW_REFRESH_TOKEN_AUTH`**
      - Bấm **`Save changes`**.
 
-![Cấu hình Cognito User Pool và bật Authentication flows trên App Client](/images/5-Workshop/5.4-Deploy-Project-F/04-cognito-user-pool-and-client.png)
-*(Hình 5.4.4: Copy `User pool ID`, `Client ID` và bật `ALLOW_USER_PASSWORD_AUTH`, `ALLOW_ADMIN_USER_PASSWORD_AUTH`, `ALLOW_REFRESH_TOKEN_AUTH` cho App Client)*
+![Tạo pull](/images/5-Workshop/5.4-deploy/4.2.3.1-cognito.png)
+![Tạo pull](/images/5-Workshop/5.4-deploy/4.2.3.2-cognito.png)
+![Tạo pull](/images/5-Workshop/5.4-deploy/4.2.3.3-cognito.png)
+![Tạo pull](/images/5-Workshop/5.4-deploy/4.2.3.4-cognito.png)
 
 ---
 
@@ -41,7 +48,7 @@ Trước khi khởi chạy container Backend trên ECS Fargate ở mục `5.4.3`
 Khi Chủ nhiệm CLB bấm nút **"Cấp tài khoản & gửi email"** trên giao diện Web, Backend sẽ dùng **AWS SDK for Java (`SesV2Client`)** để gửi mật khẩu tạm thời tới hộp thư của thành viên. Vì tài khoản AWS mặc định ở chế độ **SES Sandbox**, bạn hãy xác minh địa chỉ email gửi đi và địa chỉ email nhận thử nghiệm:
 
 1. Trên thanh tìm kiếm **AWS Console** (Region **`ap-southeast-1`**), bạn gõ **`SES`** và mở **Amazon Simple Email Service**.
-2. Ở menu bên trái, bạn chọn **`Verified identities`** (dưới nhóm *Configuration*) → bấm nút **`Create identity`**.
+2. Ở menu bên trái, bạn chọn **`Identities`** (dưới nhóm *Configuration*) → bấm nút **`Create identity`**.
 3. Tại mục **Identity details**:
    - Chọn **`Email address`**.
    - **Email address**: Nhập địa chỉ email thứ nhất của bạn (dùng làm email gửi đi `AWS_SES_FROM_EMAIL`, ví dụ: `your-sender-email@gmail.com`).
@@ -49,7 +56,11 @@ Khi Chủ nhiệm CLB bấm nút **"Cấp tài khoản & gửi email"** trên gi
 4. Mở hộp thư Gmail vừa nhập, bấm vào đường link xác nhận từ Amazon Web Services để trạng thái trên Console chuyển sang màu xanh **`Verified`**.
 5. *(Nếu tài khoản SES của bạn đang ở chế độ Sandbox)*: Bạn bấm **`Create identity`** thêm một lần nữa để xác minh địa chỉ email thứ hai (dùng làm email của thành viên nhận mật khẩu khi demo).
 
-![Xác minh địa chỉ Email gửi và nhận trên Amazon SES Verified identities](/images/5-Workshop/5.4-Deploy-Project-F/05-ses-verify-email-identity.png)
+![Xác minh địa chỉ Email gửi và nhận trên Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.1-ses.png)
+![Xác minh địa chỉ Email gửi và nhận trên Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.2-ses.png)
+![Xác minh địa chỉ Email gửi và nhận trên Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.3-ses.png)
+![Xác minh địa chỉ Email gửi và nhận trên Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.4-ses.png)
+![Xác minh địa chỉ Email gửi và nhận trên Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.5-ses.png)
 *(Hình 5.4.5: Xác minh địa chỉ email trên `Amazon SES → Verified identities` cho đến khi hiển thị trạng thái `Verified`)*
 
 ---
@@ -65,7 +76,9 @@ Khi Chủ nhiệm CLB bấm nút **"Cấp tài khoản & gửi email"** trên gi
    - **Tầng sâu (`DEEP`)**: `apac.anthropic.claude-3-5-sonnet-20241022-v2:0`
 4. Sau khi kiểm tra xong, bạn **chuyển Region ở góc trên bên phải quay trở lại `Asia Pacific (Singapore) ap-southeast-1`** để làm các bước tiếp theo.
 
-![Kiểm tra APAC Inference Profile của Claude trên Amazon Bedrock tại Region Sydney](/images/5-Workshop/5.4-Deploy-Project-F/06-bedrock-sydney-inference-profile.png)
+![Kiểm tra APAC Inference Profile của Claude trên Amazon Bedrock tại Region Sydney](/images/5-Workshop/5.4-deploy/4.2.5.1-bedrock.png)
+![Kiểm tra APAC Inference Profile của Claude trên Amazon Bedrock tại Region Sydney](/images/5-Workshop/5.4-deploy/4.2.5.2-bedrock.png)
+![Kiểm tra APAC Inference Profile của Claude trên Amazon Bedrock tại Region Sydney](/images/5-Workshop/5.4-deploy/4.2.5.3-bedrock.png)
 *(Hình 5.4.6: Kiểm tra Inference Profile `apac.anthropic.claude-3-haiku-20240307-v1:0` tại Region Sydney `ap-southeast-2`)*
 
 ---
@@ -87,7 +100,10 @@ Khi Chủ nhiệm CLB bấm nút **"Cấp tài khoản & gửi email"** trên gi
    - **Type**: **`SecureString`**
    - **Value**: Điền Gemini API Key của bạn (hoặc điền chuỗi `placeholder-key` nếu chỉ dùng Bedrock/Heuristic) → bấm **`Create parameter`**.
 
-![Tạo tham số SecureString trên SSM Parameter Store](/images/5-Workshop/5.4-Deploy-Project-F/07-ssm-create-securestring-parameters.png)
+![Tạo tham số SecureString trên SSM Parameter Store](/images/5-Workshop/5.4-deploy/4.2.6.1-param.png)
+![Tạo tham số SecureString trên SSM Parameter Store](/images/5-Workshop/5.4-deploy/4.2.6.2-param.png)
+![Tạo tham số SecureString trên SSM Parameter Store](/images/5-Workshop/5.4-deploy/4.2.6.3-param.png)
+![Tạo tham số SecureString trên SSM Parameter Store](/images/5-Workshop/5.4-deploy/4.2.6.4-param.png)
 *(Hình 5.4.7: Tạo tham số `/project-f/prod/DB_PASSWORD` và `/project-f/prod/GEMINI_API_KEY` với kiểu `SecureString` trên SSM Parameter Store)*
 
 ---
@@ -199,5 +215,12 @@ Container chạy trên ECS Fargate cần 2 IAM Roles tách biệt rõ nhiệm v�
 ```
 4. Bấm **`Next`** → đặt **Policy name** là `ProjectF-Backend-Runtime-Policy` → bấm **`Create policy`**.
 
-![Tạo project-f-ecs-task-role cấp quyền S3, Cognito, SES và Bedrock cho Backend](/images/5-Workshop/5.4-Deploy-Project-F/08-iam-ecs-task-role-policy.png)
+![Tạo project-f-ecs-task-role cấp quyền S3, Cognito, SES và Bedrock cho Backend](/images/5-Workshop/5.4-deploy/4.2.7.1-iam.png)
+![Tạo project-f-ecs-task-role cấp quyền S3, Cognito, SES và Bedrock cho Backend](/images/5-Workshop/5.4-deploy/4.2.7.2-iam.png)
+![Tạo project-f-ecs-task-role cấp quyền S3, Cognito, SES và Bedrock cho Backend](/images/5-Workshop/5.4-deploy/4.2.7.3-iam.png)
+![Tạo project-f-ecs-task-role cấp quyền S3, Cognito, SES và Bedrock cho Backend](/images/5-Workshop/5.4-deploy/4.2.7.4-iam.png)
+![Tạo project-f-ecs-task-role cấp quyền S3, Cognito, SES và Bedrock cho Backend](/images/5-Workshop/5.4-deploy/4.2.7.5-iam.png)
+![Tạo project-f-ecs-task-role cấp quyền S3, Cognito, SES và Bedrock cho Backend](/images/5-Workshop/5.4-deploy/4.2.7.6-iam.png)
+![Tạo project-f-ecs-task-role cấp quyền S3, Cognito, SES và Bedrock cho Backend](/images/5-Workshop/5.4-deploy/4.2.7.7-iam.png)
+![Tạo project-f-ecs-task-role cấp quyền S3, Cognito, SES và Bedrock cho Backend](/images/5-Workshop/5.4-deploy/4.2.7.8-iam.png)
 *(Hình 5.4.8: Gắn inline policy `ProjectF-Backend-Runtime-Policy` vào `project-f-ecs-task-role`)*
