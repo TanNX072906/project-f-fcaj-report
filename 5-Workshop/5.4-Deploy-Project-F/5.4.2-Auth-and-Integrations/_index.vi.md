@@ -41,6 +41,13 @@ Trước khi khởi chạy container Backend trên ECS Fargate ở mục `5.4.3`
 ![Tạo pull](/images/5-Workshop/5.4-deploy/4.2.3.3-cognito.png)
 ![Tạo pull](/images/5-Workshop/5.4-deploy/4.2.3.4-cognito.png)
 
+4. **Tạo tài khoản Admin đầu tiên trên Cognito (khớp với `AD000001` trong `seed.sql`)**:
+   - Ở menu bên trái của User Pool, bạn chọn **`Users`** → bấm nút **`Create user`**.
+   - **Invitation message**: Chọn **`Don't send an invitation`**.
+   - **Email address**: Nhập **chính xác địa chỉ email** mà bạn vừa cập nhật cho tài khoản `AD000001` ở mục `5.3.2`, và tích chọn **`Mark email address as verified`**.
+   - **Temporary password**: Chọn **`Set a password`** và điền **`Admin32527151`** → bấm **`Create user`**.
+   *(Khi đăng nhập lần đầu trên giao diện Web bằng email này và mật khẩu `Admin32527151`, hệ thống sẽ tự động liên kết `auth_user_id` với vai trò `PRESIDENT` trong `club_members`).*
+
 ---
 
 ## Bước 2: Xác minh địa chỉ Email gửi thông báo trên Amazon SES
