@@ -6,8 +6,8 @@ pre: "<b>5.4.1. </b>"
 ---
 
 In this step, we will create two **Amazon S3** buckets in the **Singapore (`ap-southeast-1`)** Region:
-- **Bucket 1 (`project-f-fcode-web-<your-suffix>`)**: Stores static assets for the React SPA frontend (restricted to CloudFront access via OAC in Section `5.4.4`).
-- **Bucket 2 (`project-f-fcode-<your-suffix>`)**: Stores operational attachments (PDF/image invoices, planning documents, media assets) uploaded and downloaded directly by the browser using **S3 Pre-signed URLs**.
+-  **Bucket 1 (`project-f-fcode-web-<ten-ban>`)**: Contains the static source code of the React SPA interface (will only allow CloudFront to read through OAC in section `5.4.4`).
+-  **Bucket 2 (`project-f-fcode-<ten-ban>`)**: Contains business attachments (PDF invoices/photos, planning documents, media publications) uploaded/downloaded directly by the browser via **S3 Pre-signed URL**.
 
 *(Note: S3 bucket names are globally unique, so append your initials or a random number suffix to the bucket names, for example: `project-f-fcode-web-tan01` and `project-f-fcode-tan01`).*
 
@@ -19,29 +19,29 @@ In this step, we will create two **Amazon S3** buckets in the **Singapore (`ap-s
 ![Search S3](../../../images/5-Workshop/5.4-deploy/4.1.1-s3-search.png)
 2. Click the orange **`Create bucket`** button:
 - **Bucket type**: Select **`General purpose`**.
-  - **Bucket name**: Enter your web frontend bucket name (for example: `project-f-fcode-web-<your-suffix>`).
+   -  **Bucket name**: Enter the name of your web interface bucket (for example: `project-f-fcode-web-<ten-ban>`).
   - **Object Ownership**: Keep the default **`ACLs disabled (recommended)`** (*Bucket owner enforced*).
   - **Block Public Access settings for this bucket**: Keep **`Block all public access`** checked *(do not make the bucket public)*.
   - **Bucket Versioning**: Select **`Disable`**.
   - **Default encryption**: Keep the default **`Server-side encryption with Amazon S3 managed keys (SSE-S3)`**.
   - Scroll to the bottom of the page and click **`Create bucket`**.
-   ![Create bucket](../../../images/5-Workshop/5.4-deploy/4.1.2-create-bucket.png)
-   ![Bucket configuration-1](../../../images/5-Workshop/5.4-deploy/4.1.2.1-setting-bucket.png)
-   ![Bucket configuration-2](../../../images/5-Workshop/5.4-deploy/4.1.2.2-setting-bucket.png)
-   ![Bucket configuration-3](../../../images/5-Workshop/5.4-deploy/4.1.2.3-setting-bucket.png)
+  ![Create bucket](../../../images/5-Workshop/5.4-deploy/4.1.2-create-bucket.png)
+  ![Bucket configuration-1](../../../images/5-Workshop/5.4-deploy/4.1.2.1-setting-bucket.png)
+  ![Bucket configuration-2](../../../images/5-Workshop/5.4-deploy/4.1.2.2-setting-bucket.png)
+  ![Bucket configuration-3](../../../images/5-Workshop/5.4-deploy/4.1.2.3-setting-bucket.png)
 
-3. Click **`Create bucket`** again and repeat the exact same settings to create the second bucket for operational attachments: **`project-f-fcode-<your-suffix>`**.
+3. Click **`Create bucket`** one more time and follow the same settings above to create a second bucket for business attachments: **`project-f-fcode-<ten-ban>`**.
 
 ![Create 2 S3 Buckets with Block all public access and ACLs disabled](../../../images/5-Workshop/5.4-deploy/4.1.2.4-result.png)
-*(Figure 5.4.1: Creating the two buckets `project-f-fcode-web-<your-suffix>` and `project-f-fcode-<your-suffix>` with `Block all public access` enabled)*
+*(Figure 5.4.1: Initialize 2 buckets `project-f-fcode-web-<ten-ban>` and `project-f-fcode-<ten-ban>` with `Block all public access` enabled)*
 
 ---
 
-## Step 2: Configure CORS for the Operational File Bucket (`project-f-fcode-<your-suffix>`)
+## Step 2: Configure CORS for the Business File Bucket (`project-f-fcode-<ten-ban>`)
 
-To allow users' browsers to send `PUT` requests directly from the web UI to `project-f-fcode-<your-suffix>` using a **Pre-signed URL** for PDFs and images, configure **CORS** on this bucket:
+In order for the user's browser to execute the command `PUT` to push the file PDF /image directly from the Web interface to bucket `project-f-fcode-<ten-ban>` using **Pre-signed URL**, we need to configure **CORS** on this bucket:
 
-1. In the **General purpose buckets** list, click the name of your operational file bucket **`project-f-fcode-<your-suffix>`**.
+1. In the **General purpose buckets** list, click on the business file bucket name **`project-f-fcode-<ten-ban>`**.
 2. Switch to the **`Permissions`** tab → scroll to the bottom to find **Cross-origin resource sharing (CORS)** and click **`Edit`**.
 3. Paste the JSON configuration below into the editor and click **`Save changes`**:
    *(Here we use `"https://*.cloudfront.net"` to match the CloudFront domain created in Section `5.4.4`; once you have your exact CloudFront domain, you can replace it with your specific domain)*:
@@ -82,17 +82,17 @@ To allow users' browsers to send `PUT` requests directly from the web UI to `pro
 
 ## Step 3: Set Up an S3 Lifecycle Rule to Automatically Optimize Storage Costs
 
-So that invoices and documents from past event seasons automatically transition to lower-cost cold storage and incomplete uploads are cleaned up automatically, configure a **Lifecycle Rule** on the same bucket **`project-f-fcode-<your-suffix>`**:
+To automatically transfer invoices and documents from old event seasons to the cheap cold storage layer and automatically clean up unfinished upload sessions, you set up **Lifecycle Rule** on the same bucket as **`project-f-fcode-<ten-ban>`**:
 
-1. Inside the **`project-f-fcode-<your-suffix>`** bucket view, switch to the **`Management`** tab.
+1. In the **`project-f-fcode-<ten-ban>`** bucket interface, switch to the **`Management`** tab.
 2. Under **Lifecycle rules**, click **`Create lifecycle rule`**:
   - **Lifecycle rule name**: Enter `project-f-seasonal-storage-tiering`
   - **Choose a rule scope**: Select **`Apply to all objects in the bucket`** → check the confirmation box **`I acknowledge that this rule will apply to all objects in the bucket`**.
   - Under **Lifecycle rule actions**, check both options:
-    - **`Transition current versions of objects between storage classes`**:
+     - **`Transition current versions of objects between storage classes`**:
       - Row 1: Select **`Standard-IA`** and enter **`30`** in *Days after object creation*.
       - Click **`Add transition`** → Row 2: Select **`Glacier Instant Retrieval`** (or *Glacier Flexible Retrieval*) and enter **`90`** in *Days after object creation*.
-    - **`Delete expired object delete markers or incomplete multipart uploads`**:
+     - **`Delete expired object delete markers or incomplete multipart uploads`**:
       - Check **`Delete incomplete multipart uploads`** and enter **`7`** days.
 3. Click **`Create rule`** to finish.
 

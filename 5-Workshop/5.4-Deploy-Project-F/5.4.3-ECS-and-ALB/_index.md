@@ -19,8 +19,8 @@ With the Database (`5.3.2`), S3 Buckets (`5.4.1`), and Cognito / SES / SSM / IAM
   - **Encryption settings**: Keep the default **`AES-256`**.
 4. Click **`Create repository`**.
 5. *(Cost optimization)* Click the newly created **`project-f-backend`** repository → in the left menu select **`Lifecycle Policy`** → click **`Create rule`**:
-  - **Rule priority**: `1`
-  - **Rule description**: `Remove untagged images after 1 day`
+   - **Rule priority**: `1`
+   - **Rule description**: `Remove untagged images after 1 day`
   - **Image status**: Select **`Untagged`**.
   - **Match criteria**: Select **`Days since image created`** → enter **`1`** `Days` → click **`Save`**.
 6. Return to the **Repositories** list and copy the **`URI`** of `project-f-backend` (in the format `<ACCOUNT_ID>.dkr.ecr.ap-southeast-1.amazonaws.com/project-f-backend`).
@@ -60,14 +60,14 @@ So the Fargate container has a log destination from the very first second of sta
 1. In the **AWS Console** search bar, type **`Target Groups`** and open **Target Groups**.
 2. Click **`Create target group`**.
 3. Under **Specify group details**:
-  - **Choose a target type**: Select **`IP addresses`** *(required for ECS Fargate `awsvpc` networking)*.
+   -  **Choose a target type**: Select **`IP addresses`** *(must select `IP addresses` for ECS Fargate `awsvpc`)*.
   - **Target group name**: Enter `project-f-backend-ecs`
-  - **Protocol : Port**: Select **`HTTP`** and enter Port **`8080`**.
+  - **Protocol: Port**: Select **`HTTP`** and enter Port **`8080`**.
   - **IP address type**: Select **`IPv4`**.
   - **VPC**: Select **`projectf-vpc`** (created in Section `5.3.1`).
   - **Protocol version**: Keep **`HTTP1`**.
 4. Under **Health checks**:
-  - **Health check protocol**: `HTTP`
+   - **Health check protocol**: `HTTP`
   - **Health check path**: Enter `/api/v3/api-docs` (or `/api/swagger-ui/index.html`).
   - Expand **Advanced health check settings**:
     - **Healthy threshold**: Enter `2`
@@ -96,7 +96,7 @@ So the Fargate container has a log destination from the very first second of sta
 4. Under **Security groups**:
   - Remove the `default` group and select **`alb-sg`** (restricted to accept traffic only from the CloudFront Prefix List in Section `5.3.1`).
 5. Under **Listeners and routing**:
-  - **Protocol : Port**: `HTTP : 80`
+   - **Protocol: Port**: `HTTP : 80`
   - **Default action**: Select *Forward to target groups* → select **`project-f-backend-ecs`**.
 6. Scroll to the bottom of the page and click **`Create load balancer`**. Once created, record the **DNS name** of `project-f-alb` (for example: `project-f-alb-xxxx.ap-southeast-1.elb.amazonaws.com`) to attach as an Origin for CloudFront later.
 
@@ -123,7 +123,7 @@ So the Fargate container has a log destination from the very first second of sta
 ### 4.2. Register a Task Definition (`project-f-backend-task`)
 
 1. In the left navigation menu of **ECS**, select **`Task definitions`** → click **`Create new task definition`** → select **`Create new task definition with JSON`**.
-2. Clear the sample content and paste the JSON snippet below into the editor (replace `<ACCOUNT_ID>`, `<RDS_ENDPOINT>`, `<YOUR_S3_MEDIA_BUCKET_NAME>`, `<COGNITO_USER_POOL_ID>`, `<COGNITO_APP_CLIENT_ID>`, and `<VERIFIED_SES_EMAIL>` with the exact values created in the previous steps):
+2. Delete the sample content and paste the following JSON into the editor box (remember to replace the parameters `<ACCOUNT_ID>`, `<RDS_ENDPOINT>`, `<TEN_BUCKET_S3_MEDIA_CUA_BAN>`, `<COGNITO_USER_POOL_ID>`, `<COGNITO_APP_CLIENT_ID>` and `<EMAIL_SES_DA_VERIFIED>` with the correct values you created in the previous steps):
 
 ```json
 {
@@ -159,14 +159,14 @@ So the Fargate container has a log destination from the very first second of sta
         { "name": "DB_USERNAME", "value": "postgres" },
         { "name": "JPA_DDL_AUTO", "value": "validate" },
         { "name": "AWS_REGION", "value": "ap-southeast-1" },
-        { "name": "AWS_S3_BUCKET", "value": "<YOUR_S3_MEDIA_BUCKET_NAME>" },
+        { "name": "AWS_S3_BUCKET", "value": "<TEN_BUCKET_S3_MEDIA_CUA_BAN>" },
         { "name": "AWS_S3_PRESIGN_EXPIRATION_MINUTES", "value": "10" },
         { "name": "AWS_COGNITO_REGION", "value": "ap-southeast-1" },
         { "name": "AWS_COGNITO_USER_POOL_ID", "value": "<COGNITO_USER_POOL_ID>" },
         { "name": "AWS_COGNITO_CLIENT_ID", "value": "<COGNITO_APP_CLIENT_ID>" },
         { "name": "AWS_COGNITO_JWK_SET_URI", "value": "https://cognito-idp.ap-southeast-1.amazonaws.com/<COGNITO_USER_POOL_ID>/.well-known/jwks.json" },
         { "name": "AWS_COGNITO_ISSUER_URI", "value": "https://cognito-idp.ap-southeast-1.amazonaws.com/<COGNITO_USER_POOL_ID>" },
-        { "name": "AWS_SES_FROM_EMAIL", "value": "<VERIFIED_SES_EMAIL>" },
+        { "name": "AWS_SES_FROM_EMAIL", "value": "<EMAIL_SES_DA_VERIFIED>" },
         { "name": "AI_PROVIDER", "value": "bedrock" },
         { "name": "AWS_BEDROCK_REGION", "value": "ap-southeast-2" },
         { "name": "AWS_BEDROCK_MODEL_FAST", "value": "apac.anthropic.claude-3-haiku-20240307-v1:0" },
@@ -247,7 +247,7 @@ So the Fargate container has a log destination from the very first second of sta
 ![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](../../../images/5-Workshop/5.4-deploy/4.2.12.7-fargate.png)
 ![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](../../../images/5-Workshop/5.4-deploy/4.2.12.8-fargate.jpg)
 ![Set the scale-in cooldown to 300 seconds and choose Create Service](../../../images/5-Workshop/5.4-deploy/4.2.12.9-fargate.png)
-*(Figure 5.4.14: Configuring `project-f-backend-service` across two Public Subnets with `Public IP = Turned on`, attaching `projectf-ecs-sg`, `project-f-backend-ecs`, and `1–2 tasks` Auto Scaling)*
+*(Figure 5.4.14: Configuring `project-f-backend-service` on 2 Public Subnets with `Public IP = Turned on`, attaching `project-f-ecs-sg`, `project-f-backend-ecs` and Auto Scaling `1–2 tasks`)*
 
 > **Note**: Immediately after creating the Service, if you have not run GitHub Actions yet, the `project-f-backend` ECR repository will still be empty (no `:latest` image yet). Do not worry! In Section **`5.4.4`** next, when we click **`Run workflow`** on the forked GitHub repository, GitHub Actions will automatically build and push the Docker image to ECR and bring `project-f-backend-service` to the **`Running / Healthy`** state!
 

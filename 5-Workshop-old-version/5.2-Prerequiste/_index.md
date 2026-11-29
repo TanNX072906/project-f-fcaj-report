@@ -5,34 +5,356 @@ chapter: false
 pre: "<b>5.2. </b>"
 ---
 
-1. Use an AWS account authorized to create lab resources in Singapore, configure CloudFront and WAF, and call Bedrock in Sydney if you plan to demo AI. Configure an AWS Budget and email notifications first.
-2. Install Git, AWS CLI v2, Docker, Java 21, Maven, Node.js 24, and `psql`. The sample commands use Bash. Confirm the active account with `aws sts get-caller-identity`.
-3. Get the source and record the commit for your demo. Prepare a small PDF, one test event, and two test members with different permissions. Use synthetic data.
-4. Choose unique names for buckets, log groups, the ECS service, and SSM parameters. Tag resources `Project=ProjectF-Workshop` to identify them during cleanup.
-5. To use the provided workflow, obtain GitHub Actions and OIDC role configuration access. Keep DB passwords, SMTP credentials, and AI keys in SSM SecureString. Vite build variables appear in the public bundle.
+In this part, we will start from the most important prerequisite which is **setting permissions (Permissions & Policies) for the IAM User (Dev) account**, then selecting the correct Region on the AWS Console, setting up cost alerts (AWS Budgets), downloading the source code to the device and preparing variables for GitHub Actions.
 
-```bash
-git clone https://github.com/kazetani-SE/Project-F.git
-cd Project-F
-git rev-parse --short HEAD
-aws sts get-caller-identity
+---
+
+## Step 1: Set permissions (Permissions & Policies) for IAM User (Dev) account
+
+Before you can create an alert budget or initiate any AWS services, the **IAM User (Dev)** account you use for practice needs to be granted full permissions to operate on the **Project F** service groups:
+
+| Service group | What do we use it for? |
+|---|---|
+| **Network & Database (`VPC`, `RDS`)** | Create virtual network VPC, divide Public/Private Subnet, attach S3 Gateway Endpoint and initialize database PostgreSQL on Amazon RDS. |
+| **Container & Load Balancer (`ECR`, `ECS`, `ALB`)** | Push the Docker image to ECR, run the Spring Boot application on ECS Fargate (with Auto Scaling) and share the load via ALB. |
+| **Storage & CDN (`S3`, `CloudFront`, `WAF`)** | Save React static website and invoice/document files on S3, distribute via CloudFront HTTPS and block bad requests using AWS WAF. |
+| **Login, Email & Secret (`Cognito`, `SES`, `SSM`)** | Manage login accounts with Cognito, email passwords via SES and store sensitive variables (`DB_PASSWORD`, API keys) in SSM Parameter Store. |
+| **Monitoring, Costs & AI (`CloudWatch`, `SNS`, `Budgets`, `Bedrock`)** | View container logs on CloudWatch, receive email alerts on SNS, control budgets with Budgets and call models AI on Bedrock. |
+
+### 1.1. IAM permissions
+
+Attach the following IAM permission policy to your AWS user account to deploy and clean up resources in this workshop:
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "VisualEditor0",
+            "Effect": "Allow",
+            "Action": [
+                "ec2:DescribeAvailabilityZones",
+                "ec2:DescribeVpcs",
+                "ec2:DescribeVpcAttribute",
+                "ec2:CreateVpc",
+                "ec2:ModifyVpcAttribute",
+                "ec2:DeleteVpc",
+                "ec2:DescribeSubnets",
+                "ec2:CreateSubnet",
+                "ec2:ModifySubnetAttribute",
+                "ec2:DeleteSubnet",
+                "ec2:DescribeInternetGateways",
+                "ec2:CreateInternetGateway",
+                "ec2:AttachInternetGateway",
+                "ec2:DetachInternetGateway",
+                "ec2:DeleteInternetGateway",
+                "ec2:DescribeRouteTables",
+                "ec2:CreateRouteTable",
+                "ec2:AssociateRouteTable",
+                "ec2:DisassociateRouteTable",
+                "ec2:CreateRoute",
+                "ec2:DeleteRoute",
+                "ec2:DeleteRouteTable",
+                "ec2:DescribeVpcEndpointServices",
+                "ec2:DescribeVpcEndpoints",
+                "ec2:CreateVpcEndpoint",
+                "ec2:ModifyVpcEndpoint",
+                "ec2:DeleteVpcEndpoints",
+                "ec2:DescribeManagedPrefixLists",
+                "ec2:DescribePrefixLists",
+                "ec2:DescribeSecurityGroups",
+                "ec2:DescribeSecurityGroupRules",
+                "ec2:CreateSecurityGroup",
+                "ec2:AuthorizeSecurityGroupIngress",
+                "ec2:AuthorizeSecurityGroupEgress",
+                "ec2:RevokeSecurityGroupIngress",
+                "ec2:RevokeSecurityGroupEgress",
+                "ec2:DeleteSecurityGroup",
+                "ec2:DescribeNetworkInterfaces",
+                "ec2:DescribeAddresses",
+                "ec2:CreateTags",
+                "ec2:DeleteTags",
+                "rds:DescribeDBEngineVersions",
+                "rds:DescribeOrderableDBInstanceOptions",
+                "rds:DescribeDBSubnetGroups",
+                "rds:CreateDBSubnetGroup",
+                "rds:ModifyDBSubnetGroup",
+                "rds:DeleteDBSubnetGroup",
+                "rds:DescribeDBInstances",
+                "rds:CreateDBInstance",
+                "rds:ModifyDBInstance",
+                "rds:DeleteDBInstance",
+                "rds:DescribeDBSnapshots",
+                "rds:CreateDBSnapshot",
+                "rds:DeleteDBSnapshot",
+                "rds:ListTagsForResource",
+                "rds:AddTagsToResource",
+                "rds:RemoveTagsFromResource",
+                "ecr:GetAuthorizationToken",
+                "ecr:CreateRepository",
+                "ecr:DescribeRepositories",
+                "ecr:DeleteRepository",
+                "ecr:ListImages",
+                "ecr:DescribeImages",
+                "ecr:BatchCheckLayerAvailability",
+                "ecr:GetDownloadUrlForLayer",
+                "ecr:BatchGetImage",
+                "ecr:InitiateLayerUpload",
+                "ecr:UploadLayerPart",
+                "ecr:CompleteLayerUpload",
+                "ecr:PutImage",
+                "ecr:BatchDeleteImage",
+                "ecr:GetLifecyclePolicy",
+                "ecr:PutLifecyclePolicy",
+                "ecr:DeleteLifecyclePolicy",
+                "ecr:ListTagsForResource",
+                "ecr:TagResource",
+                "ecr:UntagResource",
+                "ecs:CreateCluster",
+                "ecs:DescribeClusters",
+                "ecs:ListClusters",
+                "ecs:DeleteCluster",
+                "ecs:RegisterTaskDefinition",
+                "ecs:DescribeTaskDefinition",
+                "ecs:ListTaskDefinitions",
+                "ecs:ListTaskDefinitionFamilies",
+                "ecs:DeregisterTaskDefinition",
+                "ecs:DeleteTaskDefinitions",
+                "ecs:CreateService",
+                "ecs:DescribeServices",
+                "ecs:ListServices",
+                "ecs:UpdateService",
+                "ecs:DeleteService",
+                "ecs:ListTasks",
+                "ecs:DescribeTasks",
+                "ecs:ListTagsForResource",
+                "ecs:TagResource",
+                "ecs:UntagResource",
+                "application-autoscaling:RegisterScalableTarget",
+                "application-autoscaling:DescribeScalableTargets",
+                "application-autoscaling:DeregisterScalableTarget",
+                "application-autoscaling:PutScalingPolicy",
+                "application-autoscaling:DescribeScalingPolicies",
+                "application-autoscaling:DeleteScalingPolicy",
+                "application-autoscaling:DescribeScalingActivities",
+                "elasticloadbalancing:CreateLoadBalancer",
+                "elasticloadbalancing:DescribeLoadBalancers",
+                "elasticloadbalancing:DescribeLoadBalancerAttributes",
+                "elasticloadbalancing:ModifyLoadBalancerAttributes",
+                "elasticloadbalancing:DeleteLoadBalancer",
+                "elasticloadbalancing:CreateTargetGroup",
+                "elasticloadbalancing:DescribeTargetGroups",
+                "elasticloadbalancing:DescribeTargetGroupAttributes",
+                "elasticloadbalancing:ModifyTargetGroup",
+                "elasticloadbalancing:ModifyTargetGroupAttributes",
+                "elasticloadbalancing:DeleteTargetGroup",
+                "elasticloadbalancing:DescribeTargetHealth",
+                "elasticloadbalancing:CreateListener",
+                "elasticloadbalancing:DescribeListeners",
+                "elasticloadbalancing:ModifyListener",
+                "elasticloadbalancing:DeleteListener",
+                "elasticloadbalancing:CreateRule",
+                "elasticloadbalancing:DescribeRules",
+                "elasticloadbalancing:ModifyRule",
+                "elasticloadbalancing:DeleteRule",
+                "elasticloadbalancing:AddTags",
+                "elasticloadbalancing:DescribeTags",
+                "elasticloadbalancing:RemoveTags",
+                "s3:ListAllMyBuckets",
+                "s3:CreateBucket",
+                "s3:GetBucketLocation",
+                "s3:ListBucket",
+                "s3:DeleteBucket",
+                "s3:GetBucketPublicAccessBlock",
+                "s3:PutBucketPublicAccessBlock",
+                "s3:GetBucketOwnershipControls",
+                "s3:PutBucketOwnershipControls",
+                "s3:GetBucketPolicy",
+                "s3:PutBucketPolicy",
+                "s3:DeleteBucketPolicy",
+                "s3:GetBucketCORS",
+                "s3:PutBucketCORS",
+                "s3:GetLifecycleConfiguration",
+                "s3:PutLifecycleConfiguration",
+                "s3:GetBucketVersioning",
+                "s3:PutBucketVersioning",
+                "s3:GetEncryptionConfiguration",
+                "s3:PutEncryptionConfiguration",
+                "s3:GetBucketTagging",
+                "s3:PutBucketTagging",
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject",
+                "s3:ListBucketVersions",
+                "s3:GetObjectVersion",
+                "s3:DeleteObjectVersion",
+                "s3:ListBucketMultipartUploads",
+                "s3:ListMultipartUploadParts",
+                "s3:AbortMultipartUpload",
+                "cloudfront:ListDistributions",
+                "cloudfront:CreateDistribution",
+                "cloudfront:GetDistribution",
+                "cloudfront:GetDistributionConfig",
+                "cloudfront:UpdateDistribution",
+                "cloudfront:DeleteDistribution",
+                "cloudfront:ListOriginAccessControls",
+                "cloudfront:CreateOriginAccessControl",
+                "cloudfront:GetOriginAccessControl",
+                "cloudfront:GetOriginAccessControlConfig",
+                "cloudfront:UpdateOriginAccessControl",
+                "cloudfront:DeleteOriginAccessControl",
+                "cloudfront:ListFunctions",
+                "cloudfront:CreateFunction",
+                "cloudfront:DescribeFunction",
+                "cloudfront:GetFunction",
+                "cloudfront:UpdateFunction",
+                "cloudfront:PublishFunction",
+                "cloudfront:DeleteFunction",
+                "cloudfront:CreateInvalidation",
+                "cloudfront:GetInvalidation",
+                "cloudfront:ListInvalidations",
+                "cloudfront:ListCachePolicies",
+                "cloudfront:ListOriginRequestPolicies",
+                "cloudfront:ListTagsForResource",
+                "cloudfront:TagResource",
+                "cloudfront:UntagResource",
+                "wafv2:ListWebACLs",
+                "wafv2:CreateWebACL",
+                "wafv2:GetWebACL",
+                "wafv2:UpdateWebACL",
+                "wafv2:DeleteWebACL",
+                "wafv2:ListAvailableManagedRuleGroups",
+                "wafv2:DescribeManagedRuleGroup",
+                "wafv2:GetSampledRequests",
+                "wafv2:ListTagsForResource",
+                "wafv2:TagResource",
+                "wafv2:UntagResource",
+                "cognito-idp:ListUserPools",
+                "cognito-idp:CreateUserPool",
+                "cognito-idp:DescribeUserPool",
+                "cognito-idp:UpdateUserPool",
+                "cognito-idp:DeleteUserPool",
+                "cognito-idp:ListUserPoolClients",
+                "cognito-idp:CreateUserPoolClient",
+                "cognito-idp:DescribeUserPoolClient",
+                "cognito-idp:UpdateUserPoolClient",
+                "cognito-idp:DeleteUserPoolClient",
+                "cognito-idp:ListUsers",
+                "cognito-idp:AdminCreateUser",
+                "cognito-idp:AdminGetUser",
+                "cognito-idp:AdminUpdateUserAttributes",
+                "cognito-idp:AdminSetUserPassword",
+                "cognito-idp:AdminDeleteUser",
+                "cognito-idp:ListTagsForResource",
+                "cognito-idp:TagResource",
+                "cognito-idp:UntagResource",
+                "ssm:DescribeParameters",
+                "ssm:PutParameter",
+                "ssm:DeleteParameter",
+                "ssm:DeleteParameters",
+                "ssm:AddTagsToResource",
+                "ssm:RemoveTagsFromResource",
+                "ssm:ListTagsForResource",
+                "logs:DescribeLogGroups",
+                "logs:CreateLogGroup",
+                "logs:PutRetentionPolicy",
+                "logs:DescribeLogStreams",
+                "logs:GetLogEvents",
+                "logs:FilterLogEvents",
+                "logs:DeleteLogGroup",
+                "logs:TagResource",
+                "logs:UntagResource",
+                "cloudwatch:ListMetrics",
+                "cloudwatch:GetMetricData",
+                "cloudwatch:GetMetricStatistics",
+                "cloudwatch:DescribeAlarms",
+                "cloudwatch:DescribeAlarmHistory",
+                "cloudwatch:PutMetricAlarm",
+                "cloudwatch:DeleteAlarms",
+                "cloudwatch:SetAlarmState",
+                "sns:ListTopics",
+                "sns:CreateTopic",
+                "sns:GetTopicAttributes",
+                "sns:SetTopicAttributes",
+                "sns:Subscribe",
+                "sns:ListSubscriptionsByTopic",
+                "sns:Unsubscribe",
+                "sns:DeleteTopic",
+                "sns:TagResource",
+                "sns:UntagResource",
+                "budgets:ViewBudget",
+                "budgets:ModifyBudget",
+                "servicequotas:ListServices",
+                "servicequotas:ListServiceQuotas",
+                "servicequotas:GetServiceQuota",
+                "ses:GetAccount",
+                "ses:ListEmailIdentities",
+                "ses:CreateEmailIdentity",
+                "ses:GetEmailIdentity",
+                "ses:DeleteEmailIdentity",
+                "ses:SendEmail",
+                "bedrock:ListInferenceProfiles",
+                "bedrock:GetInferenceProfile",
+                "bedrock:ListFoundationModels",
+                "bedrock:GetFoundationModel",
+                "cloudtrail:CreateTrail",
+                "cloudtrail:DescribeTrails",
+                "cloudtrail:GetTrailStatus",
+                "cloudtrail:UpdateTrail",
+                "cloudtrail:PutEventSelectors",
+                "cloudtrail:GetEventSelectors",
+                "cloudtrail:StartLogging",
+                "cloudtrail:StopLogging",
+                "cloudtrail:LookupEvents",
+                "cloudtrail:DeleteTrail",
+                "cloudtrail:AddTags",
+                "cloudtrail:RemoveTags",
+                "acm:ListCertificates",
+                "acm:DescribeCertificate",
+                "acm:RequestCertificate",
+                "acm:DeleteCertificate",
+                "kms:ListAliases",
+                "kms:DescribeKey",
+                "kms:Encrypt",
+                "kms:Decrypt",
+                "kms:GenerateDataKey",
+                "kms:CreateGrant",
+                "iam:GetRole",
+                "iam:ListRoles",
+                "iam:ListAttachedRolePolicies",
+                "iam:ListRolePolicies",
+                "iam:PassRole",
+                "iam:ListOpenIDConnectProviders",
+                "iam:GetOpenIDConnectProvider",
+                "iam:CreateOpenIDConnectProvider",
+                "iam:DeleteOpenIDConnectProvider",
+                "iam:CreateRole",
+                "iam:UpdateAssumeRolePolicy",
+                "iam:TagRole",
+                "iam:UntagRole",
+                "iam:AttachRolePolicy",
+                "iam:DetachRolePolicy",
+                "iam:PutRolePolicy",
+                "iam:DeleteRolePolicy",
+                "iam:DeleteRole",
+                "iam:CreateServiceLinkedRole"
+            ],
+            "Resource": "*"
+        }
+    ]
+}
 ```
 
-[Project F repository](https://github.com/kazetani-SE/Project-F)
+[Look up more at AWS Service Authorization Reference ](https://docs.aws.amazon.com/service-authorization/latest/reference/reference_policies_actions-resources-contextkeys.html)
 
-## IAM user and required permission policies
+###  1.2. Create Policy `iam:PassRole` for ECS Task
 
-Before starting, you need an **IAM user in the workshop AWS account** with permission policies attached to **create, configure, inspect, and clean up** Project F resources. The lab administrator prepares policies covering the operations below and scopes permissions to resource ARNs wherever supported.
+When registering for ECS Task Definition in the next chapter, your Dev account must have `iam:PassRole` rights to transfer 2 roles (`Execution Role` and `Task Role`) to the ECS service. Let's create this policy step by step on the interface:
 
-| Policy scope | Operations the IAM user needs |
-|---|---|
-| Network and database | Manage the VPC, subnets, route tables, internet gateway, S3 gateway endpoint, security groups, RDS DB subnet group, DB instance, and snapshots. |
-| Containers | Manage the ECR repository, ECS cluster, task definitions, services, Application Auto Scaling policies, ALB, listeners, and target groups. Pass the two required ECS roles using the example below. |
-| Storage and delivery | Manage S3 buckets and objects, CORS, lifecycle, bucket policies, CloudFront distributions, OAC, Functions, invalidations, and WAFv2 web ACLs. |
-| Identity and configuration | Manage the Cognito user pool, app client, test users, and lab SSM parameters. Include SES permissions for sender verification and appropriate KMS permissions when using a customer-managed key. |
-| Operations | Inspect quotas, configure AWS Budgets, and manage log groups, CloudWatch alarms, and SNS topics. Include CloudTrail permissions for the audit exercise and inference profile lookup for the optional Bedrock exercise. |
-
-**Example policy for registering an ECS task definition.** Replace the values in angle brackets with the account ID and the names or paths of the two lab roles. This JSON grants the role-passing portion of the required permissions.
+1. On the AWS Console search bar, type **`IAM`** and open the **Identity and Access Management** service.
+2. In the left menu, click **`Policies`** (under the *Access management* group), then click the **`Create policy`** button in the upper right corner.
+3. At screen **Specify permissions**, click to switch to the **`JSON`** button in the right corner of the Policy editor frame.
+4. Delete the default content and paste the JSON below into the edit box (remember to replace `<ACCOUNT_ID>`, `<TASK_EXECUTION_ROLE>` and `<TASK_ROLE>` with the 12-digit Account ID and the names of your 2 roles, for example `ecsTaskExecutionRole` and `project-f-ecs-task-role`), then press the **`Next`** button:
 
 ```json
 {
@@ -56,535 +378,164 @@ Before starting, you need an **IAM user in the workshop AWS account** with permi
 }
 ```
 
-In **IAM → Policies → Create policy → JSON**, the administrator creates the example policy. Then open **IAM → Users → select the IAM user → Permissions → Add permissions → Attach policies directly**, select this policy together with the service policies listed above, and confirm. Review the attached policies on the **Permissions** tab. Use IAM Policy Simulator to check `iam:PassRole` against the two actual role ARNs.
+![Paste the JSON content of Policy iam: PassRole into the editor](/images/5-Workshop/5.2-Prerequiste/03-iam-create-policy-json.png)
+*(Figure 5.2.1: Switch to `JSON` mode in `Create policy` screen, paste `iam:PassRole` configuration and press `Next`)*
 
-[AWS IAM – PassRole](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html)
+5. At screen **Review and create**:
+   -  **Policy name**: Enter `ProjectF-EcsPassRole-Policy`
+   -  **Description**: Enter `Allow passing Task Execution Role and Task Role to Amazon ECS`
+   - Scroll down to the bottom of the page and press the **`Create policy`** button.
 
-## IAM actions by workshop step
+![Name the Policy and click Create policy](/images/5-Workshop/5.2-Prerequiste/04-iam-review-and-create-policy.png)
+*(Figure 5.2.2: Enter cell `Policy name` as `ProjectF-EcsPassRole-Policy` and press `Create policy`)*
 
-Each JSON array is the value of an IAM statement's `Action` field. Split policies by service according to the assigned exercise. Scope resource-level operations to lab ARNs and separate list operations that require `Resource: "*"`. Use the conditional statement above for `iam:PassRole`.
+### 1.3. Attach Policy directly to your IAM User
 
-CloudShell permissions apply when using the console terminal. Reserve `cloudwatch:SetAlarmState` for alarm testing. Include `wafv2:AssociateWebACL` and `wafv2:DisassociateWebACL` when attaching or removing a web ACL through a CloudFront distribution update. For Budgets console access, add `billing:GetBillingData` when viewing cost data and `budgets:CreateBudgetAction` only when configuring automated budget actions.
+1. On the left menu of the **IAM** page, select **`Users`** and click on the **IAM User (Dev)** name you are using.
+2. At the **`Permissions`** tab, click the **`Add permissions`** button → select **`Add permissions`** from the drop-down menu.
+3. In section **Permissions options**, select box **`Attach policies directly`**.
+4. In the search box **Filter policies**, type `ProjectF-EcsPassRole-Policy`, check the box next to the policy name (with service policies in section 1.1), click **`Next`** and then click **`Add permissions`**.
 
-### Core deployment and cleanup
+![Attach Policy directly to IAM User](/images/5-Workshop/5.2-Prerequiste/05-iam-attach-policy-to-user.png)
+*(Figure 5.2.3: Select `Attach policies directly`, select `ProjectF-EcsPassRole-Policy` and press `Next` → `Add permissions`)*
 
-**VPC, subnet, route, endpoint, security group**
+[References AWS IAM – PassRole ](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html)
 
-```json
-[
-  "ec2:DescribeAvailabilityZones",
-  "ec2:DescribeVpcs",
-  "ec2:DescribeVpcAttribute",
-  "ec2:CreateVpc",
-  "ec2:ModifyVpcAttribute",
-  "ec2:DeleteVpc",
-  "ec2:DescribeSubnets",
-  "ec2:CreateSubnet",
-  "ec2:ModifySubnetAttribute",
-  "ec2:DeleteSubnet",
-  "ec2:DescribeInternetGateways",
-  "ec2:CreateInternetGateway",
-  "ec2:AttachInternetGateway",
-  "ec2:DetachInternetGateway",
-  "ec2:DeleteInternetGateway",
-  "ec2:DescribeRouteTables",
-  "ec2:CreateRouteTable",
-  "ec2:AssociateRouteTable",
-  "ec2:DisassociateRouteTable",
-  "ec2:CreateRoute",
-  "ec2:DeleteRoute",
-  "ec2:DeleteRouteTable",
-  "ec2:DescribeVpcEndpointServices",
-  "ec2:DescribeVpcEndpoints",
-  "ec2:CreateVpcEndpoint",
-  "ec2:ModifyVpcEndpoint",
-  "ec2:DeleteVpcEndpoints",
-  "ec2:DescribeManagedPrefixLists",
-  "ec2:DescribePrefixLists",
-  "ec2:DescribeSecurityGroups",
-  "ec2:DescribeSecurityGroupRules",
-  "ec2:CreateSecurityGroup",
-  "ec2:AuthorizeSecurityGroupIngress",
-  "ec2:AuthorizeSecurityGroupEgress",
-  "ec2:RevokeSecurityGroupIngress",
-  "ec2:RevokeSecurityGroupEgress",
-  "ec2:DeleteSecurityGroup",
-  "ec2:DescribeNetworkInterfaces",
-  "ec2:DescribeAddresses",
-  "ec2:CreateTags",
-  "ec2:DeleteTags"
-]
-```
+---
 
-**RDS PostgreSQL**
+## Step 2: Check your account and select Region on AWS Console
 
-```json
-[
-  "rds:DescribeDBEngineVersions",
-  "rds:DescribeOrderableDBInstanceOptions",
-  "rds:DescribeDBSubnetGroups",
-  "rds:CreateDBSubnetGroup",
-  "rds:ModifyDBSubnetGroup",
-  "rds:DeleteDBSubnetGroup",
-  "rds:DescribeDBInstances",
-  "rds:CreateDBInstance",
-  "rds:ModifyDBInstance",
-  "rds:DeleteDBInstance",
-  "rds:DescribeDBSnapshots",
-  "rds:CreateDBSnapshot",
-  "rds:DeleteDBSnapshot",
-  "rds:ListTagsForResource",
-  "rds:AddTagsToResource",
-  "rds:RemoveTagsFromResource"
-]
-```
+After your IAM User account has full permissions, quickly check your login information and the Region button in the upper right corner of the **AWS Management Console** screen:
 
-**ECR**
+1. **Check your login account**: Click on the account name in the top right corner to compare **Account ID (12 digits)** and the name **IAM User** you just granted permission in Step 1.
+2. **Select the correct Region on the navigation bar (upper right corner)**:
+   - Select **`Asia Pacific (Singapore) ap-southeast-1`**: Used for most infrastructure creation steps (VPC, ECS, RDS, S3, Cognito, SES, SSM, CloudWatch).
+   - Select **`Global`**: Displays automatically when you configure CloudFront or create Web ACL for CloudFront on AWS WAF.
+   - Select **`Asia Pacific (Sydney) ap-southeast-2`**: Only switch to this Region when we configure and test the AI model on **Amazon Bedrock**.
 
-```json
-[
-  "ecr:GetAuthorizationToken",
-  "ecr:CreateRepository",
-  "ecr:DescribeRepositories",
-  "ecr:DeleteRepository",
-  "ecr:ListImages",
-  "ecr:DescribeImages",
-  "ecr:BatchCheckLayerAvailability",
-  "ecr:GetDownloadUrlForLayer",
-  "ecr:BatchGetImage",
-  "ecr:InitiateLayerUpload",
-  "ecr:UploadLayerPart",
-  "ecr:CompleteLayerUpload",
-  "ecr:PutImage",
-  "ecr:BatchDeleteImage",
-  "ecr:GetLifecyclePolicy",
-  "ecr:PutLifecyclePolicy",
-  "ecr:DeleteLifecyclePolicy",
-  "ecr:ListTagsForResource",
-  "ecr:TagResource",
-  "ecr:UntagResource"
-]
-```
+![Check IAM User information and select Region Asia Pacific (Singapore) ap-southeast-1 on AWS Console](/images/5-Workshop/5.2-Prerequiste/06-select-singapore-region.png)
+*(Figure 5.2.4: Check correct IAM User / Account ID and select Region `Asia Pacific (Singapore) ap-southeast-1` in the upper right corner of AWS Console)*
 
-**ECS Fargate**
+---
 
-```json
-[
-  "ecs:CreateCluster",
-  "ecs:DescribeClusters",
-  "ecs:ListClusters",
-  "ecs:DeleteCluster",
-  "ecs:RegisterTaskDefinition",
-  "ecs:DescribeTaskDefinition",
-  "ecs:ListTaskDefinitions",
-  "ecs:ListTaskDefinitionFamilies",
-  "ecs:DeregisterTaskDefinition",
-  "ecs:DeleteTaskDefinitions",
-  "ecs:CreateService",
-  "ecs:DescribeServices",
-  "ecs:ListServices",
-  "ecs:UpdateService",
-  "ecs:DeleteService",
-  "ecs:ListTasks",
-  "ecs:DescribeTasks",
-  "ecs:ListTagsForResource",
-  "ecs:TagResource",
-  "ecs:UntagResource"
-]
-```
+## Step 3: Set up budget alerts (AWS Budgets)
 
-**ECS Auto Scaling**
+Next, we'll create an alert budget to control costs throughout the practice:
 
-```json
-[
-  "application-autoscaling:RegisterScalableTarget",
-  "application-autoscaling:DescribeScalableTargets",
-  "application-autoscaling:DeregisterScalableTarget",
-  "application-autoscaling:PutScalingPolicy",
-  "application-autoscaling:DescribeScalingPolicies",
-  "application-autoscaling:DeleteScalingPolicy",
-  "application-autoscaling:DescribeScalingActivities"
-]
-```
+1. On the search bar in the top corner of **AWS Management Console**, type **`Billing and Cost Management`** and click select service.
+![Open the Billing and Cost Management service](/images/5-Workshop/5.2-Prerequiste/02-Billing_and_Cost_image.png)
+2. In the left menu bar, select item **`Budgets`** (under the *Budgets and Planning* group), then click the orange button **`Create budget`** in the right corner.
+3. In section **Budget setup**:
+   - Select cell **`Use a template (simplified)`**.
+   - Under **Templates**, select **`Monthly cost budget`**.
+![Set budget](/images/5-Workshop/5.2-Prerequiste/03-budget-setup.png)
+4. In section **Details**, fill in the following boxes one by one:
+   -  **Budget name**: Enter `ProjectF-Monthly-Cap`
+   -  **Enter your budgeted amount ($)**: Enter `10.00` (or your desired budget limit, for example `5.00`).
+   -  **Email recipients**: Enter your personal email address (e.g. `your-email@gmail.com`) to receive alerts when costs hit 85%, 100% or are forecast to exceed the threshold.
+5. Click the **`Create budget`** button in the lower right corner to complete.
 
-**ALB**
+![Create an expense alert budget on AWS Budgets](/images/5-Workshop/5.2-Prerequiste/02-create-aws-budget.png)
+*(Figure 5.2.5: Select form `Monthly cost budget`, fill in name `ProjectF-Monthly-Cap`, budget amount, notification email and press `Create budget`)*
 
-```json
-[
-  "elasticloadbalancing:CreateLoadBalancer",
-  "elasticloadbalancing:DescribeLoadBalancers",
-  "elasticloadbalancing:DescribeLoadBalancerAttributes",
-  "elasticloadbalancing:ModifyLoadBalancerAttributes",
-  "elasticloadbalancing:DeleteLoadBalancer",
-  "elasticloadbalancing:CreateTargetGroup",
-  "elasticloadbalancing:DescribeTargetGroups",
-  "elasticloadbalancing:DescribeTargetGroupAttributes",
-  "elasticloadbalancing:ModifyTargetGroup",
-  "elasticloadbalancing:ModifyTargetGroupAttributes",
-  "elasticloadbalancing:DeleteTargetGroup",
-  "elasticloadbalancing:DescribeTargetHealth",
-  "elasticloadbalancing:CreateListener",
-  "elasticloadbalancing:DescribeListeners",
-  "elasticloadbalancing:ModifyListener",
-  "elasticloadbalancing:DeleteListener",
-  "elasticloadbalancing:CreateRule",
-  "elasticloadbalancing:DescribeRules",
-  "elasticloadbalancing:ModifyRule",
-  "elasticloadbalancing:DeleteRule",
-  "elasticloadbalancing:AddTags",
-  "elasticloadbalancing:DescribeTags",
-  "elasticloadbalancing:RemoveTags"
-]
-```
+---
 
-**S3**
+## Step 4: Prepare tools to connect the Database and Fork the source code repository
 
-```json
-[
-  "s3:ListAllMyBuckets",
-  "s3:CreateBucket",
-  "s3:GetBucketLocation",
-  "s3:ListBucket",
-  "s3:DeleteBucket",
-  "s3:GetBucketPublicAccessBlock",
-  "s3:PutBucketPublicAccessBlock",
-  "s3:GetBucketOwnershipControls",
-  "s3:PutBucketOwnershipControls",
-  "s3:GetBucketPolicy",
-  "s3:PutBucketPolicy",
-  "s3:DeleteBucketPolicy",
-  "s3:GetBucketCORS",
-  "s3:PutBucketCORS",
-  "s3:GetLifecycleConfiguration",
-  "s3:PutLifecycleConfiguration",
-  "s3:GetBucketVersioning",
-  "s3:PutBucketVersioning",
-  "s3:GetEncryptionConfiguration",
-  "s3:PutEncryptionConfiguration",
-  "s3:GetBucketTagging",
-  "s3:PutBucketTagging",
-  "s3:GetObject",
-  "s3:PutObject",
-  "s3:DeleteObject",
-  "s3:ListBucketVersions",
-  "s3:GetObjectVersion",
-  "s3:DeleteObjectVersion",
-  "s3:ListBucketMultipartUploads",
-  "s3:ListMultipartUploadParts",
-  "s3:AbortMultipartUpload"
-]
-```
+Since we use the **GitHub Actions CI/CD flow right on your GitHub Fork**, the entire process of compiling `Java 21`, `Node.js 24`, packaging `Docker image`, pushing to `Amazon ECR`, updating `ECS Fargate` and syncing `S3 + CloudFront` is 100% automated by GitHub's cloud server. Thanks to that, you are **not required** to install Docker, Java, Node.js or AWS CLI on your personal computer!
 
-**CloudFront**
+###  4.1. The only tool you need on your personal device
 
-```json
-[
-  "cloudfront:ListDistributions",
-  "cloudfront:CreateDistribution",
-  "cloudfront:GetDistribution",
-  "cloudfront:GetDistributionConfig",
-  "cloudfront:UpdateDistribution",
-  "cloudfront:DeleteDistribution",
-  "cloudfront:ListOriginAccessControls",
-  "cloudfront:CreateOriginAccessControl",
-  "cloudfront:GetOriginAccessControl",
-  "cloudfront:GetOriginAccessControlConfig",
-  "cloudfront:UpdateOriginAccessControl",
-  "cloudfront:DeleteOriginAccessControl",
-  "cloudfront:ListFunctions",
-  "cloudfront:CreateFunction",
-  "cloudfront:DescribeFunction",
-  "cloudfront:GetFunction",
-  "cloudfront:UpdateFunction",
-  "cloudfront:PublishFunction",
-  "cloudfront:DeleteFunction",
-  "cloudfront:CreateInvalidation",
-  "cloudfront:GetInvalidation",
-  "cloudfront:ListInvalidations",
-  "cloudfront:ListCachePolicies",
-  "cloudfront:ListOriginRequestPolicies",
-  "cloudfront:ListTagsForResource",
-  "cloudfront:TagResource",
-  "cloudfront:UntagResource"
-]
-```
+To complete the lab, on your computer you only need to prepare:
 
-**WAF**
+| Tools | Required? | Intended use in Workshop | Official download link |
+|---|---|---|---|
+| **PostgreSQL Client (`DBeaver` or `pgAdmin 4`)** | **Required** | Connect to Amazon RDS PostgreSQL (in chapter `5.3.2`) to run the SQL file to initialize the schema and sample data (seed) in the `./database/*` folder. | [dbeaver.io/download](https://dbeaver.io/download/) / [pgadmin.org](https://www.pgadmin.org/download/) |
+| **Git, Docker, Java 21, Node.js** | *Optional (Optional)* | Just install it if you want to test or edit the source code under your `localhost` machine. | [git-scm.com](https://git-scm.com/downloads) · [adoptium.net](https://adoptium.net/temurin/releases/?version=21) · [nodejs.org](https://nodejs.org/en/download) |
 
-```json
-[
-  "wafv2:ListWebACLs",
-  "wafv2:CreateWebACL",
-  "wafv2:GetWebACL",
-  "wafv2:UpdateWebACL",
-  "wafv2:DeleteWebACL",
-  "wafv2:ListAvailableManagedRuleGroups",
-  "wafv2:DescribeManagedRuleGroup",
-  "wafv2:GetSampledRequests",
-  "wafv2:ListTagsForResource",
-  "wafv2:TagResource",
-  "wafv2:UntagResource"
-]
-```
+###  4.2. Fork the Project F source code repository to your GitHub account
 
-**Cognito**
+Because you are not on the list of contributors to the original `kazetani-SE/Project-F` repository, you will not be able to edit the **Settings → Secrets and variables** entry or configure **GitHub OIDC** to point to the original repository. You just need to operate directly on the browser in the following 3 steps:
 
-```json
-[
-  "cognito-idp:ListUserPools",
-  "cognito-idp:CreateUserPool",
-  "cognito-idp:DescribeUserPool",
-  "cognito-idp:UpdateUserPool",
-  "cognito-idp:DeleteUserPool",
-  "cognito-idp:ListUserPoolClients",
-  "cognito-idp:CreateUserPoolClient",
-  "cognito-idp:DescribeUserPoolClient",
-  "cognito-idp:UpdateUserPoolClient",
-  "cognito-idp:DeleteUserPoolClient",
-  "cognito-idp:ListUsers",
-  "cognito-idp:AdminCreateUser",
-  "cognito-idp:AdminGetUser",
-  "cognito-idp:AdminUpdateUserAttributes",
-  "cognito-idp:AdminSetUserPassword",
-  "cognito-idp:AdminDeleteUser",
-  "cognito-idp:ListTagsForResource",
-  "cognito-idp:TagResource",
-  "cognito-idp:UntagResource"
-]
-```
+1. Open a browser and access the original source code repository: [ https://github.com/kazetani-SE/Project-F](https://github.com/kazetani-SE/Project-F).
+2. In the upper right corner of screen GitHub, click the **`Fork`** button → keep the repository name `Project-F` and click the green button **`Create fork`**.
+3. After GitHub has created the Fork at address `https://github.com/<github-username-cua-ban>/Project-F`:
+   - Click on the **`Actions`** tab on the menu bar of the Fork version.
+   - Click the green button **`I understand my workflows, go ahead and enable them`** to activate the `.github/workflows/deploy.yaml` workflow on your Fork.
 
-**SSM Parameter Store**
+![Fork and download Project F source code to your device](/images/5-Workshop/5.2-Prerequiste/01-clone-project-repo.png)
+*(Figure 5.2.6: Press `Fork` on GitHub to create a copy to your personal account and turn on the `Actions` tab)*
 
-```json
-[
-  "ssm:DescribeParameters",
-  "ssm:PutParameter",
-  "ssm:DeleteParameter",
-  "ssm:DeleteParameters",
-  "ssm:AddTagsToResource",
-  "ssm:RemoveTagsFromResource",
-  "ssm:ListTagsForResource"
-]
-```
+[Original Project F source code repository ](https://github.com/kazetani-SE/Project-F)
 
-**CloudWatch Logs**
+###  4.3. Tagging conventions (Tag) and test data
 
-```json
-[
-  "logs:DescribeLogGroups",
-  "logs:CreateLogGroup",
-  "logs:PutRetentionPolicy",
-  "logs:DescribeLogStreams",
-  "logs:GetLogEvents",
-  "logs:FilterLogEvents",
-  "logs:DeleteLogGroup",
-  "logs:TagResource",
-  "logs:UntagResource"
-]
-```
+1. **Tagging convention (Tag)**: When creating resources on the AWS Console in the following chapters, please fill in the tag:
+   - **Key**: `Project`
+   - **Value**: `ProjectF-Workshop`
+   *(Thanks to this tag, at the end of the lab we can filter and delete resources in just a few minutes).*
+2. **Test data**: Prepare a small PDF file (under 5MB) and 2 personal email addresses so that we can later try the feature of uploading invoices to S3 and sending account-level emails via SES.
 
-**CloudWatch**
+---
 
-```json
-[
-  "cloudwatch:ListMetrics",
-  "cloudwatch:GetMetricData",
-  "cloudwatch:GetMetricStatistics",
-  "cloudwatch:DescribeAlarms",
-  "cloudwatch:DescribeAlarmHistory",
-  "cloudwatch:PutMetricAlarm",
-  "cloudwatch:DeleteAlarms",
-  "cloudwatch:SetAlarmState"
-]
-```
+## Step 5: Go through the Checklist before building the infrastructure
 
-**SNS**
+Let's go through this table once to make sure we don't get stuck in the middle:
 
-```json
-[
-  "sns:ListTopics",
-  "sns:CreateTopic",
-  "sns:GetTopicAttributes",
-  "sns:SetTopicAttributes",
-  "sns:Subscribe",
-  "sns:ListSubscriptionsByTopic",
-  "sns:Unsubscribe",
-  "sns:DeleteTopic",
-  "sns:TagResource",
-  "sns:UntagResource"
-]
-```
-
-**AWS Budgets**
-
-```json
-[
-  "budgets:ViewBudget",
-  "budgets:ModifyBudget"
-]
-```
-
-**Service Quotas**
-
-```json
-[
-  "servicequotas:ListServices",
-  "servicequotas:ListServiceQuotas",
-  "servicequotas:GetServiceQuota"
-]
-```
-
-**CloudShell**
-
-```json
-[
-  "cloudshell:CreateEnvironment",
-  "cloudshell:DescribeEnvironments",
-  "cloudshell:GetEnvironmentStatus",
-  "cloudshell:StartEnvironment",
-  "cloudshell:CreateSession",
-  "cloudshell:PutCredentials",
-  "cloudshell:StopEnvironment"
-]
-```
-
-**IAM**
-
-```json
-[
-  "iam:GetRole",
-  "iam:ListRoles",
-  "iam:ListAttachedRolePolicies",
-  "iam:ListRolePolicies",
-  "iam:PassRole"
-]
-```
-
-### Conditional exercises and administrator setup
-
-**SES**
-
-```json
-[
-  "ses:GetAccount",
-  "ses:ListEmailIdentities",
-  "ses:CreateEmailIdentity",
-  "ses:GetEmailIdentity",
-  "ses:DeleteEmailIdentity",
-  "ses:SendEmail"
-]
-```
-
-**Bedrock**
-
-```json
-[
-  "bedrock:ListInferenceProfiles",
-  "bedrock:GetInferenceProfile",
-  "bedrock:ListFoundationModels",
-  "bedrock:GetFoundationModel"
-]
-```
-
-**CloudTrail**
-
-```json
-[
-  "cloudtrail:CreateTrail",
-  "cloudtrail:DescribeTrails",
-  "cloudtrail:GetTrailStatus",
-  "cloudtrail:UpdateTrail",
-  "cloudtrail:PutEventSelectors",
-  "cloudtrail:GetEventSelectors",
-  "cloudtrail:StartLogging",
-  "cloudtrail:StopLogging",
-  "cloudtrail:LookupEvents",
-  "cloudtrail:DeleteTrail",
-  "cloudtrail:AddTags",
-  "cloudtrail:RemoveTags"
-]
-```
-
-**ACM**
-
-```json
-[
-  "acm:ListCertificates",
-  "acm:DescribeCertificate",
-  "acm:RequestCertificate",
-  "acm:DeleteCertificate"
-]
-```
-
-**KMS**
-
-```json
-[
-  "kms:ListAliases",
-  "kms:DescribeKey",
-  "kms:Encrypt",
-  "kms:Decrypt",
-  "kms:GenerateDataKey",
-  "kms:CreateGrant"
-]
-```
-
-**GitHub OIDC**
-
-```json
-[
-  "iam:ListOpenIDConnectProviders",
-  "iam:GetOpenIDConnectProvider",
-  "iam:CreateOpenIDConnectProvider",
-  "iam:DeleteOpenIDConnectProvider"
-]
-```
-
-**IAM roles**
-
-```json
-[
-  "iam:CreateRole",
-  "iam:UpdateAssumeRolePolicy",
-  "iam:TagRole",
-  "iam:UntagRole",
-  "iam:AttachRolePolicy",
-  "iam:DetachRolePolicy",
-  "iam:PutRolePolicy",
-  "iam:DeleteRolePolicy",
-  "iam:DeleteRole",
-  "iam:CreateServiceLinkedRole"
-]
-```
-
-An administrator handles the GitHub OIDC and IAM role groups if the lab roles do not already exist. Restrict service-linked role creation by service name, role management by lab role ARN, and KMS operations by key. For SES SMTP, use credentials provisioned by the administrator. The ECS execution role needs `ssm:GetParameters` for startup secret injection. The application's task role needs `bedrock:InvokeModel` for inference. Check dependent actions and supported ARN types before creating policies.
-
-[AWS Service Authorization Reference](https://docs.aws.amazon.com/service-authorization/latest/reference/reference_policies_actions-resources-contextkeys.html)
-
-## Check the account and Regions
-
-1. Sign in to the AWS Console with the IAM user that has the policies attached. Open AWS CloudShell from that session to run the identity and Region checks below.
-2. Select **Singapore** for VPC, ECS, RDS, S3, Cognito, and SES. For CloudFront protection, select the **Global (CloudFront)** WAF scope. AWS CLI uses `us-east-1` for WAF scope `CLOUDFRONT`. Select **Sydney** when checking Bedrock for the AI demo.
-3. Run these read-only checks. Match the account and ARN to the console session, select two available AZs for the network plan, and record a PostgreSQL 18 version available for the intended instance class. If the final query is empty, revisit the engine, version, and instance class in RDS before finalizing costs.
-
-```bash
-export AWS_REGION=ap-southeast-1
-aws sts get-caller-identity --query '{Account:Account,Principal:Arn}'
-aws ec2 describe-availability-zones --region "$AWS_REGION" --filters Name=state,Values=available --query 'AvailabilityZones[].ZoneName'
-aws rds describe-orderable-db-instance-options --engine postgres --db-instance-class db.t4g.micro --region "$AWS_REGION" --query "OrderableDBInstanceOptions[?starts_with(EngineVersion, '18.')].EngineVersion" --output text
-```
-
-## Review permissions and capacity
-
-| Where to look | Prepare | Readiness check |
+| Place of inspection | What you need to do | When is it achieved? |
 |---|---|---|
-| IAM → Roles | Identify the deployment role, ECS task execution role, and ECS task role. The deployment role needs `iam:PassRole` for both ECS roles. The execution role pulls ECR images, writes logs, and reads parameters referenced by the task. | Record role ARNs or identify the lab administrator who can create them. For a customer-managed KMS key, grant the execution role permission to decrypt the relevant parameters. |
-| Service Quotas → Amazon ECS, Elastic Load Balancing, Amazon VPC | Compare current usage with Singapore quotas for Fargate On-Demand vCPUs, ALBs, VPCs, and gateways. Check available subnet addresses for task ENIs. | Capacity accommodates an ALB across two AZs and overlapping old and new tasks during rolling deployment. |
-| Billing → Budgets | Choose a lab-specific threshold, add a recipient, and assign an owner to review alerts. The estimate in section 5.1 covers a full month. | Verify the account and recipient. Budget alerts have a reporting delay and do not automatically stop resources. |
-| VPC and RDS | Compare existing CIDRs with the proposed network. Arrange private administration access and a tested Cognito-compatible database baseline as described in section 5.3.2. | Identify the host for `psql`, the migration owner, and the baseline to use. |
-| SES → Account dashboard, Verified identities | Check sandbox status in Singapore. Prepare a verified sender and, in the sandbox, a verified recipient. | Two test mailboxes are available for provisioning or recovery. |
-| Bedrock in Sydney, for the AI demo | Match task configuration to an inference profile available to the account. Check model invocation permissions and organization Region restrictions for cross-region inference. | Record the profile ID and prepare to demonstrate the core application independently if model access is pending. |
+| **IAM → Roles** | Check or prepare 3 roles: **Deploy Role** (for GitHub OIDC on your Fork), **ECS Execution Role** (pull image, read SSM, write log) and **ECS Task Role** (call S3, Cognito, SES, Bedrock). | You have saved the ARN of the roles to fill in the configuration file in the next step. |
+| **Service Quotas** | View Fargate vCPU, ALB and VPC limits in Singapore. | The account still has enough limit to create 1 ALB and run 2 Fargate tasks in parallel when updating the version. |
+| **Billing → Budgets** | Check the Budget `ProjectF-Monthly-Cap` just created in Step 3. | Budget displays the status **OK** with the email address to receive notifications. |
+| **VPC & RDS** | Prepare the PostgreSQL connection tool (`psql` / DBeaver) and 2 SQL initialization files + seed in the `./database/*` folder (chapter 5.3.2). | You can connect from your personal computer to load schema and sample data immediately after RDS has finished initializing. |
+| **Amazon SES** | Go to **Amazon SES → Verified identities** in Singapore, press **`Create identity`** to verify the sending email address and 1–2 received emails (if still in Sandbox mode). | The email status displays **Verified** in green to be ready to receive password emails. |
+| **Amazon Bedrock** *(Sydney)* | Switch to Region Sydney (`ap-southeast-2`), open **Model catalog** to check Claude Haiku's Inference Profile. | You can copy Inference Profile ID (if your account has not yet opened AI, you can still fully perform all web and business sections). |
 
-## Prepare the pipeline configuration
+---
 
-Under GitHub **Settings → Secrets and variables → Actions**, prepare the `AWS_ROLE_ARN` OIDC secret. Record planned lab resource names. Once provisioned, set `S3_FRONTEND_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `ECR_BACKEND_REPOSITORY`, `ECS_CLUSTER`, `ECS_SERVICE`, `ECS_TASK_DEFINITION_FAMILY`, and `ECS_CONTAINER_NAME` to match the deployed resources. Check that the role trust policy matches the authorized repository and branch. The workflow fetches an existing task definition, so register its first revision before the first backend deployment through Actions.
+## Step 6: Link GitHub OIDC with the Fork version and configure Secrets & Variables
+
+Thanks to repoing **Fork** to your personal account in Step 4.2, you have full rights to link your AWS account with the `<github-username-cua-ban>/Project-F` Fork version via the **GitHub OIDC** standard (no need to save long-term static keys):
+
+###  6.1. Create GitHub OIDC Provider and IAM Deploy Role on AWS Console
+
+1. On **AWS Management Console**, open service **`IAM`** → in the left menu select **`Identity providers`** → press the **`Add provider`** button.
+2. At screen **Configure provider**:
+   -  **Provider type**: Select **`OpenID Connect`**.
+   -  **Provider URL**: Enter `https://token.actions.githubusercontent.com`
+   -  **Audience**: Enter `sts.amazonaws.com`
+   - Press the **`Add provider`** button.
+3. Next, in the left menu of **IAM**, select **`Roles`** → press the **`Create role`** button:
+   -  **Trusted entity type**: Select **`Web identity`**.
+   -  **Identity provider**: Select `token.actions.githubusercontent.com`.
+   -  **Audience**: Select `sts.amazonaws.com`.
+   -  **GitHub organization**: Fill in **`<github-username-cua-ban>`** *(which is the personal GitHub account name containing your Fork version, absolutely do not fill in `kazetani-SE`)*.
+   -  **GitHub repository**: Enter `Project-F`.
+   -  **GitHub branch**: Fill in `main` (or leave it blank to allow every branch on your Fork) → press **`Next`**.
+4. At step **Add permissions**: You assign permission to push images to ECR, update ECS Service, synchronize S3 and delete cache CloudFront (or attach the Dev policy you created in Step 1) → click **`Next`**.
+5. Name **Role name** `ProjectF-GitHubActions-DeployRole` → click **`Create role`**, then open the role you just created and copy the string **ARN** (in the form `arn:aws:iam::<ACCOUNT_ID>:role/ProjectF-GitHubActions-DeployRole`).
+
+### 6.2. Declare Secrets and Variables on your GitHub Fork
+
+Now open your Fork GitHub page (`https://github.com/<github-username-cua-ban>/Project-F`) and follow these steps:
+
+1. On the menu bar of the Fork version repository, click on the **`Settings`** tab → in the left menu column, expand the **`Secrets and variables`** section → select **`Actions`**.
+2. At tab **`Secrets`**:
+   - Press the blue button **`New repository secret`**.
+   -  **Name**: Enter `AWS_ROLE_ARN`
+   -  **Secret**: Paste ARN of role `ProjectF-GitHubActions-DeployRole` you just copied in section 6.1 → click **`Add secret`**.
+   *(Pro tip: File `.github/workflows/deploy.yaml` also supports backup Access Key mode. If you do not want to create a OIDC Role, you can leave `AWS_ROLE_ARN` blank and create 2 secrets, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, of IAM User Dev).*
+3. Switch to tab **`Variables`** (located right next to the *Secrets* tab):
+   - Click the **`New repository variable`** button to create the following configuration variables (after creating the resources in chapters 5.3 and 5.4, you just need to enter the actual name in box **Value**):
+     -  `S3_FRONTEND_BUCKET`: S3 bucket name containing the web interface (e.g. `project-f-fcode-web`).
+     -  `CLOUDFRONT_DISTRIBUTION_ID`: Distribution code ID of CloudFront (e.g. `E2LJYITZ24MT4R`).
+     -  `ECR_BACKEND_REPOSITORY`: ECR repo name (e.g. `project-f-backend`).
+     -  `ECS_CLUSTER`: ECS Cluster name (e.g. `project-f-cluster`).
+     -  `ECS_SERVICE`: Name of ECS Service (e.g. `project-f-backend-service`).
+     -  `ECS_TASK_DEFINITION_FAMILY`: Task Definition name (eg: `project-f-backend-task`).
+     -  `ECS_CONTAINER_NAME`: Enter `backend`.
+
+![Configure Secrets and Variables for GitHub Actions on Fork version](/images/5-Workshop/5.2-Prerequiste/07-github-actions-secrets-variables.png)
+*(Figure 5.2.7: Go to `Settings → Secrets and variables → Actions` on your Fork GitHub to add secret `AWS_ROLE_ARN` and 7 variables `Variables` of the project)*
+
+*(Small note: Our Workflow CI/CD will download the existing Task Definition on ECS to attach the new image, so you only need to register the first revision of the Task Definition in chapter 5.4.3 and the next GitHub Actions on your Fork version will automatically update!).*

@@ -27,4 +27,4 @@ The figures below come from the team's AWS Pricing Calculator export, in USD per
 
 Update the address count, Fargate hours, LCU usage, RDS storage, and token volume for your lab. Check credits and allowances in Billing.
 
-[Project F architecture](https://github.com/kazetani-SE/Project-F/blob/main/docs/ARCHITECTURE_AND_AWS.md) · [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=b6a208ca352a8b02801e4ce27856c27ab144462f)
+[AWS Pricing Calculator](https://calculator.aws/#/estimate?id=b6a208ca352a8b02801e4ce27856c27ab144462f)
