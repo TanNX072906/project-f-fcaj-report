@@ -26,7 +26,7 @@ Sau khi bạn đã hoàn tất thực hành và thu thập đầy đủ ảnh ch
    - Mở dịch vụ **`WAF & Shield` → `Web ACLs`** → chuyển ô Region của bảng sang **`Global (CloudFront)`**.
    - Tích chọn **`project-f-waf`** → bấm nút **`Delete`** → gõ `delete` để xác nhận. *(Bước này rất quan trọng vì AWS WAF tính phí cố định theo tháng nếu để quên!).*
 
-![Vô hiệu hóa và xóa CloudFront Distribution cùng AWS WAF Web ACL](/images/5-Workshop/5.6-Cleanup/01-cleanup-cloudfront-and-waf.png)
+<!-- Screenshot: Vô hiệu hóa và xóa CloudFront Distribution cùng AWS WAF Web ACL (/images/5-Workshop/5.6-Cleanup/01-cleanup-cloudfront-and-waf.png) -->
 *(Hình 5.6.1: Gỡ WAF, bấm `Disable` rồi `Delete` CloudFront Distribution, sau đó xóa `project-f-waf` ở scope `Global (CloudFront)`)*
 
 ---
@@ -44,7 +44,7 @@ Sau khi bạn đã hoàn tất thực hành và thu thập đầy đủ ảnh ch
    - Mở dịch vụ **`ECR` → `Private registry` → `Repositories`**.
    - Tích chọn **`project-f-backend`** → bấm nút **`Delete`** → gõ `delete` để xóa cả repository lẫn toàn bộ Docker images bên trong.
 
-![Xóa ECS Service, ECS Cluster và ECR Repository project-f-backend](/images/5-Workshop/5.6-Cleanup/02-cleanup-ecs-and-ecr.png)
+<!-- Screenshot: Xóa ECS Service, ECS Cluster và ECR Repository project-f-backend (/images/5-Workshop/5.6-Cleanup/02-cleanup-ecs-and-ecr.png) -->
 *(Hình 5.6.2: Tích `Force delete service` để xóa `project-f-backend-service`, xóa `project-f-cluster` và xóa repository `project-f-backend` trên ECR)*
 
 ---
@@ -56,7 +56,7 @@ Sau khi bạn đã hoàn tất thực hành và thu thập đầy đủ ảnh ch
 3. Tiếp theo, ở menu bên trái chọn **`Target Groups`**:
    - Tích chọn **`project-f-backend-ecs`** → bấm **`Actions` → `Delete`** → bấm **`Yes, delete`**.
 
-![Xóa Application Load Balancer và Target Group trên EC2 Console](/images/5-Workshop/5.6-Cleanup/03-cleanup-alb-and-target-group.png)
+<!-- Screenshot: Xóa Application Load Balancer và Target Group trên EC2 Console (/images/5-Workshop/5.6-Cleanup/03-cleanup-alb-and-target-group.png) -->
 *(Hình 5.6.3: Xóa `project-f-alb` trước, sau đó xóa Target Group `project-f-backend-ecs`)*
 
 ---
@@ -74,7 +74,7 @@ Sau khi bạn đã hoàn tất thực hành và thu thập đầy đủ ảnh ch
    - Ở menu bên trái của **RDS**, chọn **`Subnet groups`** → tích chọn **`projectf-rds-subnet-group`** → bấm **`Delete`**.
    - Kiểm tra thêm mục **`Snapshots`** ở menu bên trái: Nếu có bất kỳ manual snapshot nào đã tạo trong lúc thử nghiệm, hãy tích chọn và bấm **`Actions` → `Delete snapshot`**.
 
-![Xóa Amazon RDS PostgreSQL Instance bỏ chọn Final Snapshot và Automated Backups](/images/5-Workshop/5.6-Cleanup/04-cleanup-rds-database.png)
+<!-- Screenshot: Xóa Amazon RDS PostgreSQL Instance bỏ chọn Final Snapshot và Automated Backups (/images/5-Workshop/5.6-Cleanup/04-cleanup-rds-database.png) -->
 *(Hình 5.6.4: Xóa `project-f-database-1` với tùy chọn bỏ tạo Final Snapshot và xóa luôn `projectf-rds-subnet-group`)*
 
 ---
@@ -90,7 +90,7 @@ Sau khi bạn đã hoàn tất thực hành và thu thập đầy đủ ảnh ch
      2. Gõ `permanently delete` vào ô xác nhận → bấm **`Empty`** để xóa sạch toàn bộ file và các phiên bản bên trong.
      3. Bấm **`Exit`** quay lại danh sách bucket → giữ tích chọn bucket vừa làm rỗng → bấm nút **`Delete`** → gõ đúng tên bucket để xóa hẳn bucket.
 
-![Làm rỗng (Empty) và xóa hoàn toàn các S3 Buckets của bài lab](/images/5-Workshop/5.6-Cleanup/05-cleanup-empty-and-delete-s3-buckets.png)
+<!-- Screenshot: Làm rỗng (Empty) và xóa hoàn toàn các S3 Buckets của bài lab (/images/5-Workshop/5.6-Cleanup/05-cleanup-empty-and-delete-s3-buckets.png) -->
 *(Hình 5.6.5: Bấm `Empty` để xóa sạch toàn bộ objects trước, sau đó bấm `Delete` để xóa các S3 Buckets của dự án)*
 
 ---
@@ -107,7 +107,7 @@ Sau khi bạn đã hoàn tất thực hành và thu thập đầy đủ ảnh ch
    - Mở dịch vụ **`Systems Manager` → `Parameter Store`**.
    - Tích chọn `/project-f/prod/DB_PASSWORD` và `/project-f/prod/GEMINI_API_KEY` → bấm nút **`Delete`** → xác nhận **`Delete parameters`**.
 
-![Xóa Cognito User Pool, SES Identities và các tham số trên SSM Parameter Store](/images/5-Workshop/5.6-Cleanup/06-cleanup-cognito-ses-ssm.png)
+<!-- Screenshot: Xóa Cognito User Pool, SES Identities và các tham số trên SSM Parameter Store (/images/5-Workshop/5.6-Cleanup/06-cleanup-cognito-ses-ssm.png) -->
 *(Hình 5.6.6: Dọn dẹp Cognito User Pool, SES Verified Identities và các tham số trong SSM Parameter Store)*
 
 ---
@@ -127,7 +127,7 @@ Sau khi bạn đã hoàn tất thực hành và thu thập đầy đủ ảnh ch
      - Chọn **`Policies`** → lọc theo `Customer managed` → gỡ và xóa `ProjectF-Workshop-Dev-Policy`.
      - Chọn **`Identity providers`** → nếu bạn không dùng GitHub OIDC cho dự án nào khác trên tài khoản này, tích chọn `token.actions.githubusercontent.com` và bấm **`Delete`**.
 
-![Xóa CloudWatch Alarms, Log Group, SNS Topic và các IAM Roles của bài lab](/images/5-Workshop/5.6-Cleanup/07-cleanup-cloudwatch-sns-iam.png)
+<!-- Screenshot: Xóa CloudWatch Alarms, Log Group, SNS Topic và các IAM Roles của bài lab (/images/5-Workshop/5.6-Cleanup/07-cleanup-cloudwatch-sns-iam.png) -->
 *(Hình 5.6.7: Xóa CloudWatch Alarm, Log Group `/ecs/project-f-backend`, SNS Topic `project-f-ops-alerts` và các IAM Roles đã tạo)*
 
 ---
@@ -148,5 +148,5 @@ Sau khi ALB, ECS và RDS đã được xóa hoàn toàn ở Bước 2, 3, 4 (kh�
    - Mở dịch vụ **`Resource Groups & Tag Editor` → `Tag Editor`**: Chọn `Regions = All regions`, `Resource types = All supported resource types` → bấm **`Search resources`** để kiểm tra toàn tài khoản không còn tài nguyên nào có tag `Project = ProjectF-Workshop` bị bỏ sót.
    - *(Mẹo an toàn)*: Bạn hãy **giữ lại AWS Budget (`ProjectF-Monthly-Cap`)** đã tạo ở chương `5.2` thêm vài ngày cho đến khi bảng chi phí tháng chốt về `$0.00`, hoặc có thể xóa Budget này trong **`Billing and Cost Management` → `Budgets`**.
 
-![Xóa S3 Gateway Endpoint, 3 Security Groups và xóa trọn gói projectf-vpc](/images/5-Workshop/5.6-Cleanup/08-cleanup-vpc-and-tag-editor-verify.png)
+<!-- Screenshot: Xóa S3 Gateway Endpoint, 3 Security Groups và xóa trọn gói projectf-vpc (/images/5-Workshop/5.6-Cleanup/08-cleanup-vpc-and-tag-editor-verify.png) -->
 *(Hình 5.6.8: Xóa S3 Gateway Endpoint, xóa `rds-sg → projectf-ecs-sg → alb-sg` và xóa trọn gói `projectf-vpc` trên VPC Console)*

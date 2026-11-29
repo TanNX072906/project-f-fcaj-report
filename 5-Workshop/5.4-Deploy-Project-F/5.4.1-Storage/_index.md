@@ -16,7 +16,7 @@ In this step, we will create two **Amazon S3** buckets in the **Singapore (`ap-s
 ## Step 1: Create Two Strictly Private S3 Buckets
 
 1. In the **AWS Management Console** search bar (Region **`Asia Pacific (Singapore) ap-southeast-1`**), type **`S3`** and open **Amazon S3**.
-![Search S3](../../../images/5-Workshop/5.4-deploy/4.1.1-s3-search.png)
+![Search S3](/images/5-Workshop/5.4-deploy/4.1.1-s3-search.png)
 2. Click the orange **`Create bucket`** button:
 - **Bucket type**: Select **`General purpose`**.
   - **Bucket name**: Enter your web frontend bucket name (for example: `project-f-fcode-web-<your-suffix>`).
@@ -25,10 +25,10 @@ In this step, we will create two **Amazon S3** buckets in the **Singapore (`ap-s
   - **Bucket Versioning**: Select **`Disable`**.
   - **Default encryption**: Keep the default **`Server-side encryption with Amazon S3 managed keys (SSE-S3)`**.
   - Scroll to the bottom of the page and click **`Create bucket`**.
-   ![Create bucket](../../../images/5-Workshop/5.4-deploy/4.1.2-create-bucket.png)
-   ![Bucket configuration-1](../../../images/5-Workshop/5.4-deploy/4.1.2.1-setting-bucket.png)
-   ![Bucket configuration-2](../../../images/5-Workshop/5.4-deploy/4.1.2.2-setting-bucket.png)
-   ![Bucket configuration-3](../../../images/5-Workshop/5.4-deploy/4.1.2.3-setting-bucket.png)
+   ![Create bucket](/images/5-Workshop/5.4-deploy/4.1.2-create-bucket.png)
+   ![Bucket configuration-1](/images/5-Workshop/5.4-deploy/4.1.2.1-setting-bucket.png)
+   ![Bucket configuration-2](/images/5-Workshop/5.4-deploy/4.1.2.2-setting-bucket.png)
+   ![Bucket configuration-3](/images/5-Workshop/5.4-deploy/4.1.2.3-setting-bucket.png)
 
 3. Click **`Create bucket`** again and repeat the exact same settings to create the second bucket for operational attachments: **`project-f-fcode-<your-suffix>`**.
 
