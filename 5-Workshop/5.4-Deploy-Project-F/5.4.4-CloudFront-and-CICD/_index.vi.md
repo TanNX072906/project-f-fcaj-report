@@ -9,49 +9,24 @@ Trong bước cuối cùng của phần triển khai, chúng ta sẽ tạo lớp
 
 ---
 
-## Bước 1: Tạo AWS WAF Web ACL (`project-f-waf`) cho CloudFront
-
-1. Trên thanh tìm kiếm **AWS Management Console**, bạn gõ **`WAF`** và mở dịch vụ **WAF & Shield**.
-2. Ở menu bên trái, bạn chọn **`Web ACLs`**.
-3. Tại ô chọn **Region** của bảng Web ACLs, bạn xổ danh sách và chọn **`Global (CloudFront)`** → bấm nút màu cam **`Create web ACL`**.
-4. Tại bước **Step 1: Describe web ACL and associate it with AWS resources**:
-   - **Resource type**: Chọn **`CloudFront distributions`**.
-   - **Name**: Điền `project-f-waf`
-   - Bấm **`Next`**.
-5. Tại bước **Step 2: Add rules and rule groups**:
-   - **5.1. Thêm Rate-based rule chống spam / DDoS**:
-     - Bấm **`Add rules` → `Add my own rules and rule groups`** → chọn **`Rule builder`**.
-     - **Name**: Điền `RateLimit2000Per5Min`
-     - **Type**: Chọn **`Rate-based rule`**.
-     - **Rate limit**: Điền `2000` (Evaluation window: `5 minutes`).
-     - **Action**: Chọn **`Block`** → bấm **`Add rule`**.
-   - **5.2. Thêm các bộ luật AWS Managed Rules**:
-     - Bấm **`Add rules` → `Add managed rule groups`** → mở rộng nhóm **`AWS managed rule groups`**.
-     - Bật công tắc **`Add to web ACL`** cho 4 bộ luật miễn phí tích hợp sẵn:
-       1. **`Amazon IP reputation list`**
-       2. **`Common rule set`** *(Bấm nút **`Edit`** ở dòng `Common rule set` → tìm rule `SizeRestrictions_BODY` và gạt sang **`Override to Count`** để không chặn nhầm các request JSON khảo sát sự kiện lớn hơn 8KB → bấm **`Save rule`**)*.
-       3. **`Known bad inputs`**
-       4. **`SQL database`**
-     - Bấm **`Add rules`** → bấm **`Next`**.
-6. Đi qua các bước *Set rule priority* và *Configure metrics* với mặc định → bấm **`Create web ACL`**.
-
-![AWS WAF Web ACL project-f-waf ở phạm vi Global CloudFront](../../../images/5-Workshop/5.4-Deploy-Project-F/15-create-waf-web-acl.png)
-
-![Rate-based rule và bốn nhóm AWS Managed Rules](../../../images/5-Workshop/5.4-Deploy-Project-F/15b-waf-rules.png)
-*(Hình 5.4.15: Khởi tạo `project-f-waf` ở scope `Global (CloudFront)` với Rate Limit 2,000 req/5m và 4 bộ AWS Managed Rule Groups)*
-
----
-
-## Bước 2: Tạo CloudFront Function (`project-f-spa-rewrite`) cho định tuyến React SPA
+## Bước 1: Tạo CloudFront Function (`project-f-spa-rewrite`) cho định tuyến React SPA
 
 Khi người dùng bấm tải lại trang ở một đường dẫn sâu như `/events` hoặc `/members`, S3 không có file vật lý tên là `/events`. Thay vì dùng *Custom Error Pages 403/404* (sẽ làm hỏng mã lỗi JSON của API `/api/*`), chúng ta dùng một **CloudFront Function** gọn nhẹ để chuyển các đường dẫn giao diện về `/index.html`:
 
 1. Trên thanh tìm kiếm **AWS Console**, bạn gõ **`CloudFront`** và mở dịch vụ **Amazon CloudFront**.
+
+![Tìm kiếm và mở dịch vụ CloudFront](/images/5-Workshop/5.4-deploy/4.4.2.1-cf-search.png)
+
 2. Ở menu bên trái, bạn chọn **`Functions`** → bấm nút **`Create function`**:
    - **Name**: Điền `project-f-spa-rewrite`
    - **Runtime**: Chọn **`cloudfront-js-2.0`**.
    - Bấm **`Create function`**.
-3. Tại tab **`Build`**, bạn xóa đoạn code mẫu trong ô **Function code** và dán đoạn code dưới đây vào:
+
+![Chọn Functions ở menu bên trái và bấm Create function](/images/5-Workshop/5.4-deploy/4.4.2.2-cf-functions-create.png)
+
+![Tạo mới CloudFront Function project-f-spa-rewrite thành công](/images/5-Workshop/5.4-deploy/4.4.2.3-cf-function-created.png)
+
+3. Tại tab **`Build`**, bạn xóa đoạn code mẫu trong ô **Function code** và dán đoạn code dưới đây vào, rồi bấm nút **`Save changes`**:
 
 ```javascript
 function handler(event) {
@@ -65,44 +40,61 @@ function handler(event) {
     return request;
 }
 ```
-4. Bấm nút **`Save changes`**, sau đó chuyển sang tab **`Publish`** (nằm ngay cạnh tab *Build*) và bấm nút **`Publish function`**.
 
-![CloudFront Function project-f-spa-rewrite và code rewrite SPA](../../../images/5-Workshop/5.4-Deploy-Project-F/16-cloudfront-function-spa-rewrite.png)
+![Dán mã nguồn project-f-spa-rewrite và bấm Save changes](/images/5-Workshop/5.4-deploy/4.4.2.4-cf-function-code-saved.png)
 
-*Ảnh code đang chọn Development; đối chiếu thêm bản Live và association Viewer request của behavior frontend khi kiểm chứng triển khai.*
-*(Hình 5.4.16: Dán mã nguồn `project-f-spa-rewrite` vào tab `Build`, bấm `Save changes` rồi chuyển sang tab `Publish` bấm `Publish function`)*
+4. Chuyển sang tab **`Publish`** (nằm ngay cạnh tab *Test*) và bấm nút **`Publish function`**.
+
+![Chuyển sang tab Publish và bấm Publish function](/images/5-Workshop/5.4-deploy/4.4.2.5-cf-function-publish.png)
 
 ---
 
-## Bước 3: Tạo CloudFront Distribution với 2 Origins (S3 Web + ALB API)
+## Bước 2: Tạo CloudFront Distribution với 2 Origins (S3 Web + ALB API)
 
-### 3.1. Tạo Distribution kết nối Origin thứ nhất (S3 Frontend qua OAC)
+### 2.1. Tạo Distribution kết nối Origin thứ nhất (S3 Frontend qua OAC)
 
-1. Ở menu bên trái của **CloudFront**, chọn **`Distributions`** → bấm nút màu cam **`Create distribution`**.
-2. Tại mục **Origin**:
-   - **Origin domain**: Bấm vào ô và chọn bucket giao diện web **`project-f-fcode-web-<ten-ban>.s3.ap-southeast-1.amazonaws.com`**.
-   - **Origin access**: Chọn **`Origin access control settings (recommended)`** → bấm nút **`Create new OAC`** → giữ mặc định (*Sign requests*) và bấm **`Create`**.
-3. Tại mục **Default cache behavior**:
-   - **Viewer protocol policy**: Chọn **`Redirect HTTP to HTTPS`**.
-   - **Allowed HTTP methods**: Chọn **`GET, HEAD, OPTIONS`**.
-   - **Cache policy**: Giữ mặc định **`CachingOptimized`**.
-   - Kéo xuống mục **Function associations**:
-     - Tại dòng **Viewer request**: Chọn **`CloudFront Functions`** → chọn hàm **`project-f-spa-rewrite`** vừa Publish ở Bước 2.
-4. Tại mục **Web Application Firewall (WAF)**:
-   - Chọn **`Enable security protections`** → chọn **`Use existing WAF configuration`** và chọn **`project-f-waf`** đã tạo ở Bước 1.
-5. Tại mục **Settings**:
-   - **Default root object - optional**: Điền `index.html`
-   - **Description**: Điền `Project F CloudFront Distribution`
-6. Bấm nút **`Create distribution`**.
+1. Ở menu bên trái của **CloudFront**, chọn **`Distributions`** → bấm nút **`Create distribution`**.
+
+![Chọn Distributions và bấm Create distribution](/images/5-Workshop/5.4-deploy/4.4.2.6-cf-distributions-create.png)
+
+2. **Step 1 — Choose a plan**: Chọn **`Pay as you go`** → bấm **`Next`**.
+
+![Chọn gói Pay as you go trên CloudFront](/images/5-Workshop/5.4-deploy/4.4.2.7-cf-choose-plan.jpg)
+
+3. **Step 2 — Get started**:
+   - **Distribution name**: Điền `project-f-cloudfront`
+   - **Description - *optional***: Điền `Project F CloudFront Distribution`
+   - **Distribution type**: Giữ **`Single website configuration`** → bấm **`Next`**.
+
+![Điền Distribution name là project-f-cloudfront và bấm Next](/images/5-Workshop/5.4-deploy/4.4.2.8-cf-get-started.png)
+
+4. **Step 3 — Specify origin**:
+   - **Origin type**: Chọn **`Amazon S3`**.
+   - **S3 origin**: Bấm `Browse S3` chọn bucket giao diện web **`project-f-fcode-web-<ten-ban>.s3.ap-southeast-1.amazonaws.com`**.
+
+![Chọn Origin type là Amazon S3 và trỏ về bucket S3 Frontend](/images/5-Workshop/5.4-deploy/4.4.2.9-cf-specify-origin.png)
+
+   - **Settings**: Giữ tích **`Allow private S3 bucket access to CloudFront - Recommended`** (CloudFront tự tạo OAC và tự cập nhật S3 Bucket Policy), giữ **`Use recommended origin settings`** và **`Use recommended cache settings tailored to serving S3 content`** → bấm **`Next`**.
+
+![Giữ nguyên cấu hình Settings mặc định cho S3 Origin và bấm Next](/images/5-Workshop/5.4-deploy/4.4.2.10-cf-origin-settings.png)
+
+5. **Step 4 — Enable security**:
+   - Chọn tạm **`Do not enable security protections`** *(chúng ta sẽ tạo `project-f-waf` và gắn trực tiếp vào Distribution này ở Bước 3)* → bấm **`Next`**.
+
+![Chọn tạm Do not enable security protections và bấm Next](/images/5-Workshop/5.4-deploy/4.4.2.11-cf-enable-security.png)
+
+6. **Step 5 — Review and create**:
+   - Kiểm tra lại thông tin và bấm **`Create distribution`**.
+
+![Kiểm tra lại thông tin ở Review and create và bấm Create distribution](/images/5-Workshop/5.4-deploy/4.4.2.12-cf-review-create.png)
+
+   - Sau khi tạo xong, vào tab **`General` → `Settings` → `Edit`** đặt **Default root object** là `index.html`; và vào tab **`Behaviors` → `Default (*)` → `Edit` → `Function associations` → `Viewer request`** gắn hàm **`project-f-spa-rewrite`** đã Publish ở Bước 1.
 
 ![Tên miền và cấu hình chung của CloudFront Distribution](../../../images/5-Workshop/5.4-Deploy-Project-F/17-create-cloudfront-distribution.png)
 
 *Trường Default root object trong ảnh đang hiển thị `-`; cần đối chiếu cấu hình thực tế và SPA rewrite khi kiểm chứng bước đặt index.html.*
 
-![CloudFront Security xác nhận WAF project-f-waf Enabled](../../../images/5-Workshop/5.4-Deploy-Project-F/17b-cloudfront-waf-enabled.png)
-*(Hình 5.4.17: Khởi tạo CloudFront Distribution kết nối bucket S3 Frontend qua OAC, gắn hàm `project-f-spa-rewrite` và `project-f-waf`)*
-
-### 3.2. Cập nhật Bucket Policy cho S3 Frontend (`project-f-fcode-web-<ten-ban>`)
+### 2.2. Cập nhật Bucket Policy cho S3 Frontend (`project-f-fcode-web-<ten-ban>`)
 
 1. Ngay sau khi bấm `Create distribution`, một thanh thông báo màu xanh hiện ra ở đầu trang với nút **`Copy policy`** *(The S3 bucket policy needs to be updated)*. Bạn bấm nút **`Copy policy`**.
 2. Mở dịch vụ **Amazon S3** → bấm vào bucket giao diện **`project-f-fcode-web-<ten-ban>`** → chọn tab **`Permissions`** → tại mục **Bucket policy** bấm **`Edit`** → dán đoạn JSON vừa copy vào và bấm **`Save changes`**.
@@ -112,7 +104,7 @@ function handler(event) {
 ![Bucket Policy cho phép CloudFront đọc S3 frontend qua OAC](../../../images/5-Workshop/5.4-Deploy-Project-F/18-s3-frontend-oac-bucket-policy.png)
 *(Hình 5.4.18: Copy policy OAC từ CloudFront và dán vào `Permissions → Bucket policy` của bucket `project-f-fcode-web-<ten-ban>`)*
 
-### 3.3. Thêm Origin thứ hai (`project-f-alb`) và Behavior `/api/*`
+### 2.3. Thêm Origin thứ hai (`project-f-alb`) và Behavior `/api/*`
 
 1. Quay lại trang chi tiết của **CloudFront Distribution** vừa tạo → chuyển sang tab **`Origins`** → bấm nút **`Create origin`**:
    - **Origin domain**: Chọn **`project-f-alb`** (hoặc dán DNS name của ALB từ mục `5.4.3`).
@@ -142,6 +134,36 @@ function handler(event) {
 
 *No association trong ảnh là của behavior API. Kiểm tra SPA rewrite trên behavior frontend Default, không suy ra thiếu rewrite từ ảnh API này.*
 *(Hình 5.4.19: Cấu hình Behavior `/api/*` trỏ về `project-f-alb-origin` với `CachingDisabled` và `AllViewerExceptHostHeader`)*
+
+---
+
+## Bước 3: Tạo AWS WAF Protection pack / Web ACL (`project-f-waf`) gắn vào CloudFront
+
+1. Trên thanh tìm kiếm **AWS Management Console**, bạn gõ **`WAF`** và mở dịch vụ **WAF & Shield**.
+
+![Tìm kiếm và mở dịch vụ WAF & Shield](/images/5-Workshop/5.4-deploy/4.4.1.1-waf-search.png)
+
+2. Ở menu bên trái, bạn chọn **`Protection packs (web ACLs)`** → tại ô **Region scope**, chọn **`CloudFront (Global)`** → bấm nút **`Create protection pack (web ACL)`**.
+
+![Chọn Protection packs (web ACLs), Region scope CloudFront (Global) và bấm Create protection pack](/images/5-Workshop/5.4-deploy/4.4.1.2-waf-protection-packs.png)
+
+3. Tại mục **Tell us about your app**:
+   - **App category**: Chọn **`Other`** (hoặc **`Education`**).
+   - **App focus**: Chọn **`Both API and web`** (vì Project F phục vụ cả React SPA và REST API `/api/*`).
+
+![Điền mục Tell us about your app trên AWS WAF](/images/5-Workshop/5.4-deploy/4.4.1.3-waf-tell-us-about-app.png)
+
+4. Tại mục **Select resources to protect**: Bấm **`Add resources` → `CloudFront distributions`** và tích chọn **CloudFront Distribution** vừa tạo ở Bước 2 *(hoặc bấm `Skip for now` rồi gắn sau trong tab Security của CloudFront)*.
+
+![Chọn CloudFront Distribution trong Select resources to protect](/images/5-Workshop/5.4-deploy/4.4.1.4-waf-skip-resources.png)
+
+5. Tại mục **Choose initial protections** và **Name and describe**:
+   - Chọn **`Build your own pack`** (hoặc chọn gói chuẩn rồi tùy chỉnh) và thêm:
+     - **Rate-based rule**: `RateLimit2000Per5Min` (`2000` requests / `5 minutes`, Action: `Block`).
+     - **AWS Managed Rule Groups**: `Amazon IP reputation list`, `Common rule set` *(vào Edit chuyển riêng `SizeRestrictions_BODY` sang `Override to Count`)*, `Known bad inputs`, và `SQL database`.
+   - **Name and describe**: Đặt tên **`project-f-waf`** → bấm **`Create protection pack (web ACL)`**.
+
+![CloudFront Security xác nhận WAF project-f-waf Enabled](../../../images/5-Workshop/5.4-Deploy-Project-F/17b-cloudfront-waf-enabled.png)
 
 ---
 
