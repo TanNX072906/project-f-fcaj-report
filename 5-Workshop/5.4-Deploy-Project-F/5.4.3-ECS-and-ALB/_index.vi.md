@@ -25,12 +25,12 @@ Khi đã có đầy đủ Database (`5.3.2`), S3 Bucket (`5.4.1`) và Cognito / 
    - **Match criteria**: Chọn **`Days since image created`** → điền **`1`** `Days` → bấm **`Save`**.
 6. Quay lại danh sách **Repositories** và copy lại chuỗi **`URI`** của `project-f-backend` (có dạng `<ACCOUNT_ID>.dkr.ecr.ap-southeast-1.amazonaws.com/project-f-backend`).
 
-![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.1-ecr.png)
-![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.2-ecr.png)
-![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.3-ecr.png)
-![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.4-ecr.png)
-![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.5-ecr.png)
-![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.6-ecr.png)
+![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.1-ecr.png)
+![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.2-ecr.png)
+![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.3-ecr.png)
+![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.4-ecr.png)
+![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.5-ecr.png)
+![Tạo ECR Repository project-f-backend và cấu hình Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.6-ecr.png)
 *(Hình 5.4.9: Tạo Private repository `project-f-backend` trên Amazon ECR và lưu lại địa chỉ URI)*
 
 ---
@@ -46,9 +46,9 @@ Khi đã có đầy đủ Database (`5.3.2`), S3 Bucket (`5.4.1`) và Cognito / 
    - **Log class**: Chọn **`Standard`**.
 3. Bấm nút **`Create`**.
 
-![Tạo CloudWatch Log Group /ecs/project-f-backend với Retention 7 ngày](/images/5-Workshop/5.4-deploy/4.2.9.1-cloudwatch.png)
-![Tạo CloudWatch Log Group /ecs/project-f-backend với Retention 7 ngày](/images/5-Workshop/5.4-deploy/4.2.9.2-cloudwatch.png)
-![Tạo CloudWatch Log Group /ecs/project-f-backend với Retention 7 ngày](/images/5-Workshop/5.4-deploy/4.2.9.3-cloudwatch.png)
+![Tạo CloudWatch Log Group /ecs/project-f-backend với Retention 7 ngày](../../../images/5-Workshop/5.4-deploy/4.2.9.1-cloudwatch.png)
+![Tạo CloudWatch Log Group /ecs/project-f-backend với Retention 7 ngày](../../../images/5-Workshop/5.4-deploy/4.2.9.2-cloudwatch.png)
+![Tạo CloudWatch Log Group /ecs/project-f-backend với Retention 7 ngày](../../../images/5-Workshop/5.4-deploy/4.2.9.3-cloudwatch.png)
 *(Hình 5.4.10: Tạo Log Group `/ecs/project-f-backend` với thời gian lưu trữ `1 week (7 days)`)*
 
 ---
@@ -77,10 +77,10 @@ Khi đã có đầy đủ Database (`5.3.2`), S3 Bucket (`5.4.1`) và Cognito / 
      - **Success codes**: Điền `200`
 5. Bấm **`Next`** → tại màn hình *Register targets*, bạn **không cần điền IP nào** (ECS Fargate sẽ tự động đăng ký IP của container vào đây) → bấm **`Next`** và **`Create target group`**.
 
-![Tạo Target Group project-f-backend-ecs với Target type là IP addresses và cổng 8080](/images/5-Workshop/5.4-deploy/4.2.10.1-alb.png)
-![Tạo Target Group project-f-backend-ecs với Target type là IP addresses và cổng 8080](/images/5-Workshop/5.4-deploy/4.2.10.2-alb.png)
-![Tạo Target Group project-f-backend-ecs với Target type là IP addresses và cổng 8080](/images/5-Workshop/5.4-deploy/4.2.10.3-alb.png)
-![Tạo Target Group project-f-backend-ecs với Target type là IP addresses và cổng 8080](/images/5-Workshop/5.4-deploy/4.2.10.4-alb.png)
+![Tạo Target Group project-f-backend-ecs với Target type là IP addresses và cổng 8080](../../../images/5-Workshop/5.4-deploy/4.2.10.1-alb.png)
+![Tạo Target Group project-f-backend-ecs với Target type là IP addresses và cổng 8080](../../../images/5-Workshop/5.4-deploy/4.2.10.2-alb.png)
+![Tạo Target Group project-f-backend-ecs với Target type là IP addresses và cổng 8080](../../../images/5-Workshop/5.4-deploy/4.2.10.3-alb.png)
+![Tạo Target Group project-f-backend-ecs với Target type là IP addresses và cổng 8080](../../../images/5-Workshop/5.4-deploy/4.2.10.4-alb.png)
 *(Hình 5.4.11: Cấu hình Target Group `project-f-backend-ecs` kiểu `IP addresses`, cổng `8080` và Health check path `/api/v3/api-docs`)*
 
 ### 3.2. Tạo Application Load Balancer (`project-f-alb`)
@@ -100,12 +100,12 @@ Khi đã có đầy đủ Database (`5.3.2`), S3 Bucket (`5.4.1`) và Cognito / 
    - **Default action**: Chọn *Forward to target groups* → chọn **`project-f-backend-ecs`**.
 6. Kéo xuống cuối trang và bấm nút **`Create load balancer`**. Sau khi tạo xong, bạn lưu lại địa chỉ **DNS name** của `project-f-alb` (ví dụ: `project-f-alb-xxxx.ap-southeast-1.elb.amazonaws.com`) để lát nữa gắn làm Origin cho CloudFront.
 
-![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.5-alb.png)
-![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.6-alb.png)
-![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.7-alb.png)
-![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.8-alb.png)
-![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.9-alb.png)
-![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.10-alb.png)
+![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.5-alb.png)
+![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.6-alb.png)
+![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.7-alb.png)
+![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.8-alb.png)
+![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.9-alb.png)
+![Tạo Application Load Balancer project-f-alb trên 2 Public Subnets gắn alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.10-alb.png)
 *(Hình 5.4.12: Khởi tạo `project-f-alb` trên 2 Public Subnets, gắn `alb-sg` và chuyển tiếp `HTTP:80` về `project-f-backend-ecs`)*
 
 ---
@@ -196,10 +196,10 @@ Khi đã có đầy đủ Database (`5.3.2`), S3 Bucket (`5.4.1`) và Cognito / 
 ```
 3. Bấm nút **`Create`** ở cuối trang để lưu bản Revision 1 của Task Definition `project-f-backend-task`.
 
-![Đăng ký ECS Task Definition project-f-backend-task bằng JSON](/images/5-Workshop/5.4-deploy/4.2.11.1-cluster.png)
-![Đăng ký ECS Task Definition project-f-backend-task bằng JSON](/images/5-Workshop/5.4-deploy/4.2.11.2-cluster.png)
-![Đăng ký ECS Task Definition project-f-backend-task bằng JSON](/images/5-Workshop/5.4-deploy/4.2.11.3-cluster.png)
-![Đăng ký ECS Task Definition project-f-backend-task bằng JSON](/images/5-Workshop/5.4-deploy/4.2.11.4-cluster.png)
+![Đăng ký ECS Task Definition project-f-backend-task bằng JSON](../../../images/5-Workshop/5.4-deploy/4.2.11.1-cluster.png)
+![Đăng ký ECS Task Definition project-f-backend-task bằng JSON](../../../images/5-Workshop/5.4-deploy/4.2.11.2-cluster.png)
+![Đăng ký ECS Task Definition project-f-backend-task bằng JSON](../../../images/5-Workshop/5.4-deploy/4.2.11.3-cluster.png)
+![Đăng ký ECS Task Definition project-f-backend-task bằng JSON](../../../images/5-Workshop/5.4-deploy/4.2.11.4-cluster.png)
 *(Hình 5.4.13: Dán cấu hình JSON của `project-f-backend-task` (`0.25 vCPU`, `1 GB RAM`) và bấm `Create`)*
 
 ---
@@ -238,15 +238,15 @@ Khi đã có đầy đủ Database (`5.3.2`), S3 Bucket (`5.4.1`) và Cognito / 
      - **Scale-out cooldown period**: `60` seconds; **Scale-in cooldown period**: `300` seconds.
 7. Kéo xuống cuối trang và bấm nút **`Create`**.
 
-![Khởi tạo ECS Fargate Service gắn ALB và Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.1-fargate.png)
-![Chọn Task definition family và Service name](/images/5-Workshop/5.4-deploy/4.2.12.2-fargate.png)
-![Chọn Compute options Launch type Fargate](/images/5-Workshop/5.4-deploy/4.2.12.3-fargate.png)
-![Cấu hình Deployment configuration với Health check grace period 120s và Circuit breaker](/images/5-Workshop/5.4-deploy/4.2.12.4-fargate.png)
-![Cấu hình Networking chọn projectf-vpc, 2 Public Subnets, projectf-ecs-sg và Public IP Turned on](/images/5-Workshop/5.4-deploy/4.2.12.5-fargate.png)
-![Cấu hình Load balancing chọn Application Load Balancer project-f-alb](/images/5-Workshop/5.4-deploy/4.2.12.6-fargate.jpg)
-![Chọn Target group project-f-backend-ecs và Health check /api/v3/api-docs](/images/5-Workshop/5.4-deploy/4.2.12.7-fargate.png)
-![Cấu hình Service auto scaling 1-2 tasks Target tracking CPU 70%](/images/5-Workshop/5.4-deploy/4.2.12.8-fargate.jpg)
-![Hoàn tất Scale-in cooldown 300s và bấm Create Service](/images/5-Workshop/5.4-deploy/4.2.12.9-fargate.png)
+![Khởi tạo ECS Fargate Service gắn ALB và Auto Scaling 1-2 tasks](../../../images/5-Workshop/5.4-deploy/4.2.12.1-fargate.png)
+![Chọn Task definition family và Service name](../../../images/5-Workshop/5.4-deploy/4.2.12.2-fargate.png)
+![Chọn Compute options Launch type Fargate](../../../images/5-Workshop/5.4-deploy/4.2.12.3-fargate.png)
+![Cấu hình Deployment configuration với Health check grace period 120s và Circuit breaker](../../../images/5-Workshop/5.4-deploy/4.2.12.4-fargate.png)
+![Cấu hình Networking chọn projectf-vpc, 2 Public Subnets, projectf-ecs-sg và Public IP Turned on](../../../images/5-Workshop/5.4-deploy/4.2.12.5-fargate.png)
+![Cấu hình Load balancing chọn Application Load Balancer project-f-alb](../../../images/5-Workshop/5.4-deploy/4.2.12.6-fargate.jpg)
+![Chọn Target group project-f-backend-ecs và Health check /api/v3/api-docs](../../../images/5-Workshop/5.4-deploy/4.2.12.7-fargate.png)
+![Cấu hình Service auto scaling 1-2 tasks Target tracking CPU 70%](../../../images/5-Workshop/5.4-deploy/4.2.12.8-fargate.jpg)
+![Hoàn tất Scale-in cooldown 300s và bấm Create Service](../../../images/5-Workshop/5.4-deploy/4.2.12.9-fargate.png)
 *(Hình 5.4.14: Cấu hình `project-f-backend-service` trên 2 Public Subnets với `Public IP = Turned on`, gắn `project-f-ecs-sg`, `project-f-backend-ecs` và Auto Scaling `1–2 tasks`)*
 
 > **Lưu ý**: Ngay lúc mới tạo Service, nếu bạn chưa chạy GitHub Actions lần nào thì kho ECR `project-f-backend` đang trống (chưa có image `:latest`). Đừng lo! Ở mục **`5.4.4`** ngay tiếp theo, khi chúng ta bấm **`Run workflow`** trên bản Fork GitHub, GitHub Actions sẽ tự động build Docker image đẩy lên ECR và kích hoạt `project-f-backend-service` chuyển sang trạng thái **`Running / Healthy`**!

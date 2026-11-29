@@ -14,17 +14,17 @@ Before launching the Backend container on ECS Fargate in Section `5.4.3`, we nee
 **Project F** uses a Backend-driven authentication model (`AdminInitiateAuth` and `AdminCreateUser`), so we will configure a User Pool that allows Email sign-in and enables password authentication flows for the App Client:
 
 1. In the **AWS Management Console** search bar (Region **`Asia Pacific (Singapore) ap-southeast-1`**), type **`Cognito`** and open **Amazon Cognito**.
-![Search Cognito](/images/5-Workshop/5.4-deploy/4.2.1.1-search.png)
+![Search Cognito](../../../images/5-Workshop/5.4-deploy/4.2.1.1-search.png)
 2. On the **User pools** page, click the orange **`Create user pool`** button:
 - **Application type**: Select **`Single-page application (SPA)`** (or **`Traditional web application`** without a client secret).
   - **Name your application**: Enter `project-f-web-client`.
   - **Options for sign-in identifiers**: Check **`Email`**.
   - **Required attributes for sign-up**: Select **`email`**.
   - Click **`Create user directory`** (or step through the wizard with **No MFA**, **Self-registration: Disabled / Only allow administrators to create users**, and name the User Pool `project-f-user-pool`).
-   ![Create Cognito](/images/5-Workshop/5.4-deploy/4.2.1.2-create.png)
-   ![Create Cognito](/images/5-Workshop/5.4-deploy/4.2.2.1-cognito.png)
-   ![Create Cognito](/images/5-Workshop/5.4-deploy/4.2.2.2-cognito.png)
-    ![Create Cognito](/images/5-Workshop/5.4-deploy/4.2.2.3-cognito.png)
+   ![Create Cognito](../../../images/5-Workshop/5.4-deploy/4.2.1.2-create.png)
+   ![Create Cognito](../../../images/5-Workshop/5.4-deploy/4.2.2.1-cognito.png)
+   ![Create Cognito](../../../images/5-Workshop/5.4-deploy/4.2.2.2-cognito.png)
+    ![Create Cognito](../../../images/5-Workshop/5.4-deploy/4.2.2.3-cognito.png)
 3. Once the User Pool is created:
 - On the User Pool **Overview** page, copy the **`User pool ID`** (for example: `ap-southeast-1_xxxxxxxxx`).
   - In the left navigation menu, select **`App clients`** → click **`project-f-web-client`**:
@@ -36,10 +36,20 @@ Before launching the Backend container on ECS Fargate in Section `5.4.3`, we nee
       - **`ALLOW_REFRESH_TOKEN_AUTH`**
     - Click **`Save changes`**.
 
-![Create User Pool](/images/5-Workshop/5.4-deploy/4.2.3.1-cognito.png)
-![Create User Pool](/images/5-Workshop/5.4-deploy/4.2.3.2-cognito.png)
-![Create User Pool](/images/5-Workshop/5.4-deploy/4.2.3.3-cognito.png)
-![Create User Pool](/images/5-Workshop/5.4-deploy/4.2.3.4-cognito.png)
+![Create User Pool](../../../images/5-Workshop/5.4-deploy/4.2.3.1-cognito.png)
+![Create User Pool](../../../images/5-Workshop/5.4-deploy/4.2.3.2-cognito.png)
+![Create User Pool](../../../images/5-Workshop/5.4-deploy/4.2.3.3-cognito.png)
+![Create User Pool](../../../images/5-Workshop/5.4-deploy/4.2.3.4-cognito.png)
+
+### Create the initial administrator's Cognito user
+
+Open the user pool's **Users** page and choose **Create user**. Select **Don't send an invitation**, enter the administrator email matching the `AD000001` record prepared in section `5.3.2`, and select **Mark email address as verified**. Choose **Set a password**, enter a private temporary password, then choose **Create user** and verify the resulting status. Email and user identifiers in the screenshots are redacted.
+
+![Cognito Users page and Create user action](../../../images/5-Workshop/5.4-deploy/4.2.3.5-cognito-users.png)
+
+![Create user form with email redacted and password masked](../../../images/5-Workshop/5.4-deploy/4.2.3.6-cognito-create-user.png)
+
+![Created Cognito user with Enabled and Force change password statuses](../../../images/5-Workshop/5.4-deploy/4.2.3.7-cognito-user-created.png)
 
 ---
 
@@ -56,18 +66,18 @@ When the Club President clicks **"Provision Account & Send Email"** on the Web U
 4. Open the Gmail inbox you just entered and click the verification link from Amazon Web Services so the status in the Console turns green **`Verified`**.
 5. *(If your SES account is in Sandbox mode)*: Click **`Create identity`** once more to verify a second email address (used as the member's recipient email when running the demo).
 
-![Verify sender and recipient Email addresses on Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.1-ses.png)
-![Verify sender and recipient Email addresses on Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.2-ses.png)
-![Verify sender and recipient Email addresses on Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.3-ses.png)
-![Verify sender and recipient Email addresses on Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.4-ses.png)
-![Verify sender and recipient Email addresses on Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.5-ses.png)
+![Verify sender and recipient Email addresses on Amazon SES Verified identities](../../../images/5-Workshop/5.4-deploy/4.2.4.1-ses.png)
+![Verify sender and recipient Email addresses on Amazon SES Verified identities](../../../images/5-Workshop/5.4-deploy/4.2.4.2-ses.png)
+![Verify sender and recipient Email addresses on Amazon SES Verified identities](../../../images/5-Workshop/5.4-deploy/4.2.4.3-ses.png)
+![Verify sender and recipient Email addresses on Amazon SES Verified identities](../../../images/5-Workshop/5.4-deploy/4.2.4.4-ses.png)
+![Verify sender and recipient Email addresses on Amazon SES Verified identities](../../../images/5-Workshop/5.4-deploy/4.2.4.5-ses.png)
 *(Figure 5.4.5: Verifying email addresses under `Amazon SES → Verified identities` until the `Verified` status is displayed)*
 
 ### Verify a sending domain and request production access
 
 Complete these steps in **Singapore (`ap-southeast-1`)**, where the backend calls Amazon SES.
 
-![SES setup page showing Verify sending domain and Request production access](/images/5-Workshop/5.4-deploy/4.2.4.6-ses-production-access.png)
+![SES setup page showing Verify sending domain and Request production access](../../../images/5-Workshop/5.4-deploy/4.2.4.6-ses-production-access.png)
 
 1. Use a domain whose public DNS you can edit. If you need a domain, register one with a registrar and locate its DNS management page.
 2. In Amazon SES, open **Get set up**. Under **Verify sending domain**, choose **Create identity → Domain**. Enter your domain or sending subdomain, such as `mail.example.com`, select **Easy DKIM**, and choose **Create identity**.
@@ -88,9 +98,9 @@ Complete these steps in **Singapore (`ap-southeast-1`)**, where the backend call
   - **Deep tier (`DEEP`)**: `apac.anthropic.claude-3-5-sonnet-20241022-v2:0`
 4. After checking, **switch the Region in the top-right corner back to `Asia Pacific (Singapore) ap-southeast-1`** to continue with the remaining steps.
 
-![Check Claude APAC Inference Profile on Amazon Bedrock in Sydney Region](/images/5-Workshop/5.4-deploy/4.2.5.1-bedrock.png)
-![Check Claude APAC Inference Profile on Amazon Bedrock in Sydney Region](/images/5-Workshop/5.4-deploy/4.2.5.2-bedrock.png)
-![Check Claude APAC Inference Profile on Amazon Bedrock in Sydney Region](/images/5-Workshop/5.4-deploy/4.2.5.3-bedrock.png)
+![Check Claude APAC Inference Profile on Amazon Bedrock in Sydney Region](../../../images/5-Workshop/5.4-deploy/4.2.5.1-bedrock.png)
+![Check Claude APAC Inference Profile on Amazon Bedrock in Sydney Region](../../../images/5-Workshop/5.4-deploy/4.2.5.2-bedrock.png)
+![Check Claude APAC Inference Profile on Amazon Bedrock in Sydney Region](../../../images/5-Workshop/5.4-deploy/4.2.5.3-bedrock.png)
 *(Figure 5.4.6: Checking Inference Profile `apac.anthropic.claude-3-haiku-20240307-v1:0` in the Sydney `ap-southeast-2` Region)*
 
 ---
@@ -112,10 +122,10 @@ To avoid hardcoding Database passwords in the ECS configuration file, we will st
   - **Type**: **`SecureString`**
   - **Value**: Enter your Gemini API Key (or enter `placeholder-key` if you only use Bedrock/Heuristic) → click **`Create parameter`**.
 
-![Create SecureString parameter on SSM Parameter Store](/images/5-Workshop/5.4-deploy/4.2.6.1-param.png)
-![Create SecureString parameter on SSM Parameter Store](/images/5-Workshop/5.4-deploy/4.2.6.2-param.png)
-![Create SecureString parameter on SSM Parameter Store](/images/5-Workshop/5.4-deploy/4.2.6.3-param.png)
-![Create SecureString parameter on SSM Parameter Store](/images/5-Workshop/5.4-deploy/4.2.6.4-param.png)
+![Create SecureString parameter on SSM Parameter Store](../../../images/5-Workshop/5.4-deploy/4.2.6.1-param.png)
+![Create SecureString parameter on SSM Parameter Store](../../../images/5-Workshop/5.4-deploy/4.2.6.2-param.png)
+![Create SecureString parameter on SSM Parameter Store](../../../images/5-Workshop/5.4-deploy/4.2.6.3-param.png)
+![Create SecureString parameter on SSM Parameter Store](../../../images/5-Workshop/5.4-deploy/4.2.6.4-param.png)
 *(Figure 5.4.7: Creating `/project-f/prod/DB_PASSWORD` and `/project-f/prod/GEMINI_API_KEY` as `SecureString` parameters in SSM Parameter Store)*
 
 ---
@@ -227,12 +237,12 @@ The container running on ECS Fargate requires two IAM Roles with clearly separat
 ```
 4. Click **`Next`** → set **Policy name** to `ProjectF-Backend-Runtime-Policy` → click **`Create policy`**.
 
-![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](/images/5-Workshop/5.4-deploy/4.2.7.1-iam.png)
-![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](/images/5-Workshop/5.4-deploy/4.2.7.2-iam.png)
-![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](/images/5-Workshop/5.4-deploy/4.2.7.3-iam.png)
-![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](/images/5-Workshop/5.4-deploy/4.2.7.4-iam.png)
-![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](/images/5-Workshop/5.4-deploy/4.2.7.5-iam.png)
-![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](/images/5-Workshop/5.4-deploy/4.2.7.6-iam.png)
-![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](/images/5-Workshop/5.4-deploy/4.2.7.7-iam.png)
-![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](/images/5-Workshop/5.4-deploy/4.2.7.8-iam.png)
+![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](../../../images/5-Workshop/5.4-deploy/4.2.7.1-iam.png)
+![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](../../../images/5-Workshop/5.4-deploy/4.2.7.2-iam.png)
+![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](../../../images/5-Workshop/5.4-deploy/4.2.7.3-iam.png)
+![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](../../../images/5-Workshop/5.4-deploy/4.2.7.4-iam.png)
+![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](../../../images/5-Workshop/5.4-deploy/4.2.7.5-iam.png)
+![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](../../../images/5-Workshop/5.4-deploy/4.2.7.6-iam.png)
+![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](../../../images/5-Workshop/5.4-deploy/4.2.7.7-iam.png)
+![Create project-f-ecs-task-role granting S3, Cognito, SES, and Bedrock permissions to the Backend](../../../images/5-Workshop/5.4-deploy/4.2.7.8-iam.png)
 *(Figure 5.4.8: Attaching the `ProjectF-Backend-Runtime-Policy` inline policy to `project-f-ecs-task-role`)*

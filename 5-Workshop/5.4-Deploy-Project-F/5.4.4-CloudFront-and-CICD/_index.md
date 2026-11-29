@@ -94,4 +94,4 @@ Set the repository secret `AWS_ROLE_ARN` and the seven deploy variables from sec
 
 *Figure 5.4.20: Run #10 in `kazetani-SE/Project-F`, branch main, commit `0be7025`, completed successfully with both deployment jobs green. The observed duration is 6m 49s. Node.js warnings remain visible and did not cause this run to fail.*
 
-Red outlines direct attention to the fields being checked. Unannotated source screenshots are preserved under `images/5-Workshop/5.4-Deploy-Project-F/originals/`.
+Red outlines direct attention to the fields being checked. Reference copies under `images/5-Workshop/5.4-Deploy-Project-F/originals/` are also redacted to protect personal and account information.

@@ -25,12 +25,12 @@ With the Database (`5.3.2`), S3 Buckets (`5.4.1`), and Cognito / SES / SSM / IAM
   - **Match criteria**: Select **`Days since image created`** → enter **`1`** `Days` → click **`Save`**.
 6. Return to the **Repositories** list and copy the **`URI`** of `project-f-backend` (in the format `<ACCOUNT_ID>.dkr.ecr.ap-southeast-1.amazonaws.com/project-f-backend`).
 
-![Create ECR Repository project-f-backend and configure Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.1-ecr.png)
-![Create ECR Repository project-f-backend and configure Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.2-ecr.png)
-![Create ECR Repository project-f-backend and configure Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.3-ecr.png)
-![Create ECR Repository project-f-backend and configure Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.4-ecr.png)
-![Create ECR Repository project-f-backend and configure Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.5-ecr.png)
-![Create ECR Repository project-f-backend and configure Lifecycle Policy](/images/5-Workshop/5.4-deploy/4.2.8.6-ecr.png)
+![Create ECR Repository project-f-backend and configure Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.1-ecr.png)
+![Create ECR Repository project-f-backend and configure Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.2-ecr.png)
+![Create ECR Repository project-f-backend and configure Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.3-ecr.png)
+![Create ECR Repository project-f-backend and configure Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.4-ecr.png)
+![Create ECR Repository project-f-backend and configure Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.5-ecr.png)
+![Create ECR Repository project-f-backend and configure Lifecycle Policy](../../../images/5-Workshop/5.4-deploy/4.2.8.6-ecr.png)
 *(Figure 5.4.9: Creating the `project-f-backend` private repository on Amazon ECR and saving its URI)*
 
 ---
@@ -46,9 +46,9 @@ So the Fargate container has a log destination from the very first second of sta
   - **Log class**: Select **`Standard`**.
 3. Click **`Create`**.
 
-![Create CloudWatch Log Group /ecs/project-f-backend with 7-day retention](/images/5-Workshop/5.4-deploy/4.2.9.1-cloudwatch.png)
-![Create CloudWatch Log Group /ecs/project-f-backend with 7-day retention](/images/5-Workshop/5.4-deploy/4.2.9.2-cloudwatch.png)
-![Create CloudWatch Log Group /ecs/project-f-backend with 7-day retention](/images/5-Workshop/5.4-deploy/4.2.9.3-cloudwatch.png)
+![Create CloudWatch Log Group /ecs/project-f-backend with 7-day retention](../../../images/5-Workshop/5.4-deploy/4.2.9.1-cloudwatch.png)
+![Create CloudWatch Log Group /ecs/project-f-backend with 7-day retention](../../../images/5-Workshop/5.4-deploy/4.2.9.2-cloudwatch.png)
+![Create CloudWatch Log Group /ecs/project-f-backend with 7-day retention](../../../images/5-Workshop/5.4-deploy/4.2.9.3-cloudwatch.png)
 *(Figure 5.4.10: Creating Log Group `/ecs/project-f-backend` with a retention period of `1 week (7 days)`)*
 
 ---
@@ -77,10 +77,10 @@ So the Fargate container has a log destination from the very first second of sta
     - **Success codes**: Enter `200`
 5. Click **`Next`** → on the *Register targets* screen, **do not enter any IP addresses** (ECS Fargate will automatically register the container IPs here) → click **`Next`** and **`Create target group`**.
 
-![Create Target Group project-f-backend-ecs with IP addresses target type and port 8080](/images/5-Workshop/5.4-deploy/4.2.10.1-alb.png)
-![Create Target Group project-f-backend-ecs with IP addresses target type and port 8080](/images/5-Workshop/5.4-deploy/4.2.10.2-alb.png)
-![Create Target Group project-f-backend-ecs with IP addresses target type and port 8080](/images/5-Workshop/5.4-deploy/4.2.10.3-alb.png)
-![Create Target Group project-f-backend-ecs with IP addresses target type and port 8080](/images/5-Workshop/5.4-deploy/4.2.10.4-alb.png)
+![Create Target Group project-f-backend-ecs with IP addresses target type and port 8080](../../../images/5-Workshop/5.4-deploy/4.2.10.1-alb.png)
+![Create Target Group project-f-backend-ecs with IP addresses target type and port 8080](../../../images/5-Workshop/5.4-deploy/4.2.10.2-alb.png)
+![Create Target Group project-f-backend-ecs with IP addresses target type and port 8080](../../../images/5-Workshop/5.4-deploy/4.2.10.3-alb.png)
+![Create Target Group project-f-backend-ecs with IP addresses target type and port 8080](../../../images/5-Workshop/5.4-deploy/4.2.10.4-alb.png)
 *(Figure 5.4.11: Configuring Target Group `project-f-backend-ecs` with target type `IP addresses`, port `8080`, and health check path `/api/v3/api-docs`)*
 
 ### 3.2. Create an Application Load Balancer (`project-f-alb`)
@@ -100,12 +100,12 @@ So the Fargate container has a log destination from the very first second of sta
   - **Default action**: Select *Forward to target groups* → select **`project-f-backend-ecs`**.
 6. Scroll to the bottom of the page and click **`Create load balancer`**. Once created, record the **DNS name** of `project-f-alb` (for example: `project-f-alb-xxxx.ap-southeast-1.elb.amazonaws.com`) to attach as an Origin for CloudFront later.
 
-![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.5-alb.png)
-![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.6-alb.png)
-![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.7-alb.png)
-![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.8-alb.png)
-![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.9-alb.png)
-![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](/images/5-Workshop/5.4-deploy/4.2.10.10-alb.png)
+![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.5-alb.png)
+![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.6-alb.png)
+![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.7-alb.png)
+![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.8-alb.png)
+![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.9-alb.png)
+![Create Application Load Balancer project-f-alb across 2 Public Subnets with alb-sg](../../../images/5-Workshop/5.4-deploy/4.2.10.10-alb.png)
 *(Figure 5.4.12: Provisioning `project-f-alb` across two Public Subnets, attaching `alb-sg`, and forwarding `HTTP:80` to `project-f-backend-ecs`)*
 
 ---
@@ -196,10 +196,10 @@ So the Fargate container has a log destination from the very first second of sta
 ```
 3. Click **`Create`** at the bottom of the page to save Revision 1 of the `project-f-backend-task` Task Definition.
 
-![Register ECS Task Definition project-f-backend-task using JSON](/images/5-Workshop/5.4-deploy/4.2.11.1-cluster.png)
-![Register ECS Task Definition project-f-backend-task using JSON](/images/5-Workshop/5.4-deploy/4.2.11.2-cluster.png)
-![Register ECS Task Definition project-f-backend-task using JSON](/images/5-Workshop/5.4-deploy/4.2.11.3-cluster.png)
-![Register ECS Task Definition project-f-backend-task using JSON](/images/5-Workshop/5.4-deploy/4.2.11.4-cluster.png)
+![Register ECS Task Definition project-f-backend-task using JSON](../../../images/5-Workshop/5.4-deploy/4.2.11.1-cluster.png)
+![Register ECS Task Definition project-f-backend-task using JSON](../../../images/5-Workshop/5.4-deploy/4.2.11.2-cluster.png)
+![Register ECS Task Definition project-f-backend-task using JSON](../../../images/5-Workshop/5.4-deploy/4.2.11.3-cluster.png)
+![Register ECS Task Definition project-f-backend-task using JSON](../../../images/5-Workshop/5.4-deploy/4.2.11.4-cluster.png)
 *(Figure 5.4.13: Pasting the JSON configuration for `project-f-backend-task` (`0.25 vCPU`, `1 GB RAM`) and clicking `Create`)*
 
 ---
@@ -238,15 +238,15 @@ So the Fargate container has a log destination from the very first second of sta
     - **Scale-out cooldown period**: `60` seconds; **Scale-in cooldown period**: `300` seconds.
 7. Scroll to the bottom of the page and click **`Create`**.
 
-![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.1-fargate.png)
-![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.2-fargate.png)
-![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.3-fargate.png)
-![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.4-fargate.png)
-![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.5-fargate.png)
-![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.6-fargate.jpg)
-![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.7-fargate.png)
-![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.8-fargate.jpg)
-![Set the scale-in cooldown to 300 seconds and choose Create Service](/images/5-Workshop/5.4-deploy/4.2.12.9-fargate.png)
+![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](../../../images/5-Workshop/5.4-deploy/4.2.12.1-fargate.png)
+![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](../../../images/5-Workshop/5.4-deploy/4.2.12.2-fargate.png)
+![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](../../../images/5-Workshop/5.4-deploy/4.2.12.3-fargate.png)
+![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](../../../images/5-Workshop/5.4-deploy/4.2.12.4-fargate.png)
+![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](../../../images/5-Workshop/5.4-deploy/4.2.12.5-fargate.png)
+![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](../../../images/5-Workshop/5.4-deploy/4.2.12.6-fargate.jpg)
+![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](../../../images/5-Workshop/5.4-deploy/4.2.12.7-fargate.png)
+![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](../../../images/5-Workshop/5.4-deploy/4.2.12.8-fargate.jpg)
+![Set the scale-in cooldown to 300 seconds and choose Create Service](../../../images/5-Workshop/5.4-deploy/4.2.12.9-fargate.png)
 *(Figure 5.4.14: Configuring `project-f-backend-service` across two Public Subnets with `Public IP = Turned on`, attaching `projectf-ecs-sg`, `project-f-backend-ecs`, and `1–2 tasks` Auto Scaling)*
 
 > **Note**: Immediately after creating the Service, if you have not run GitHub Actions yet, the `project-f-backend` ECR repository will still be empty (no `:latest` image yet). Do not worry! In Section **`5.4.4`** next, when we click **`Run workflow`** on the forked GitHub repository, GitHub Actions will automatically build and push the Docker image to ECR and bring `project-f-backend-service` to the **`Running / Healthy`** state!

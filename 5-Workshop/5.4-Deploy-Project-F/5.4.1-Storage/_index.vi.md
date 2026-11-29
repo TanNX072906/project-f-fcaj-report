@@ -16,7 +16,7 @@ Trong bước này, chúng ta sẽ tạo 2 bucket **Amazon S3** tại Region **S
 ## Bước 1: Tạo 2 S3 Buckets ở chế độ Private hoàn toàn
 
 1. Trên thanh tìm kiếm **AWS Management Console** (Region **`Asia Pacific (Singapore) ap-southeast-1`**), bạn gõ **`S3`** và mở dịch vụ **Amazon S3**.
-![Tìm kiếm S3](/images/5-Workshop/5.4-deploy/4.1.1-s3-search.png)
+![Tìm kiếm S3](../../../images/5-Workshop/5.4-deploy/4.1.1-s3-search.png)
 2. Bấm nút màu cam **`Create bucket`**:
    - **Bucket type**: Chọn **`General purpose`**.
    - **Bucket name**: Điền tên bucket giao diện web của bạn (ví dụ: `project-f-fcode-web-<ten-ban>`).
@@ -25,14 +25,14 @@ Trong bước này, chúng ta sẽ tạo 2 bucket **Amazon S3** tại Region **S
    - **Bucket Versioning**: Chọn **`Disable`**.
    - **Default encryption**: Giữ mặc định **`Server-side encryption with Amazon S3 managed keys (SSE-S3)`**.
    - Kéo xuống cuối trang và bấm nút **`Create bucket`**.
-   ![Tạo bucket](/images/5-Workshop/5.4-deploy/4.1.2-create-bucket.png)
-   ![Cấu hình bucket-1](/images/5-Workshop/5.4-deploy/4.1.2.1-setting-bucket.png)
-   ![Cấu hình bucket-2](/images/5-Workshop/5.4-deploy/4.1.2.2-setting-bucket.png)
-   ![Cấu hình bucket-3](/images/5-Workshop/5.4-deploy/4.1.2.3-setting-bucket.png)
+   ![Tạo bucket](../../../images/5-Workshop/5.4-deploy/4.1.2-create-bucket.png)
+   ![Cấu hình bucket-1](../../../images/5-Workshop/5.4-deploy/4.1.2.1-setting-bucket.png)
+   ![Cấu hình bucket-2](../../../images/5-Workshop/5.4-deploy/4.1.2.2-setting-bucket.png)
+   ![Cấu hình bucket-3](../../../images/5-Workshop/5.4-deploy/4.1.2.3-setting-bucket.png)
 
 3. Bạn bấm **`Create bucket`** thêm một lần nữa và làm y hệt các thiết lập trên để tạo bucket thứ hai cho tệp đính kèm nghiệp vụ: **`project-f-fcode-<ten-ban>`**.
 
-![Tạo 2 S3 Buckets với chế độ Block all public access và ACLs disabled](/images/5-Workshop/5.4-deploy/4.1.2.4-result.png)
+![Tạo 2 S3 Buckets với chế độ Block all public access và ACLs disabled](../../../images/5-Workshop/5.4-deploy/4.1.2.4-result.png)
 *(Hình 5.4.1: Khởi tạo 2 bucket `project-f-fcode-web-<ten-ban>` và `project-f-fcode-<ten-ban>` với `Block all public access` được bật)*
 
 ---
@@ -73,9 +73,9 @@ Trong bước này, chúng ta sẽ tạo 2 bucket **Amazon S3** tại Region **S
 ]
 ```
 
-![Cấu hình CORS trên bucket project-f-fcode cho phép trình duyệt PUT/GET qua Pre-signed URL](/images/5-Workshop/5.4-deploy/4.1.3.1-cors.png)
-![Cấu hình CORS trên bucket project-f-fcode cho phép trình duyệt PUT/GET qua Pre-signed URL](/images/5-Workshop/5.4-deploy/4.1.3.2-cors.png)
-![Cấu hình CORS trên bucket project-f-fcode cho phép trình duyệt PUT/GET qua Pre-signed URL](/images/5-Workshop/5.4-deploy/4.1.3.3-cors.png)
+![Cấu hình CORS trên bucket project-f-fcode cho phép trình duyệt PUT/GET qua Pre-signed URL](../../../images/5-Workshop/5.4-deploy/4.1.3.1-cors.png)
+![Cấu hình CORS trên bucket project-f-fcode cho phép trình duyệt PUT/GET qua Pre-signed URL](../../../images/5-Workshop/5.4-deploy/4.1.3.2-cors.png)
+![Cấu hình CORS trên bucket project-f-fcode cho phép trình duyệt PUT/GET qua Pre-signed URL](../../../images/5-Workshop/5.4-deploy/4.1.3.3-cors.png)
 *(Hình 5.4.2: Dán cấu hình JSON vào mục `Cross-origin resource sharing (CORS)` của bucket tệp nghiệp vụ và bấm `Save changes`)*
 
 ---
@@ -96,9 +96,9 @@ Trong bước này, chúng ta sẽ tạo 2 bucket **Amazon S3** tại Region **S
        - Tích chọn **`Delete incomplete multipart uploads`** và điền **`7`** ngày.
 3. Bấm nút **`Create rule`** để hoàn tất.
 
-![Tạo S3 Lifecycle Rule chuyển lớp lưu trữ sau 30/90 ngày và xóa multipart upload dở dang sau 7 ngày](/images/5-Workshop/5.4-deploy/4.1.4.1-lifecycle.png)
-![Tạo S3 Lifecycle Rule chuyển lớp lưu trữ sau 30/90 ngày và xóa multipart upload dở dang sau 7 ngày](/images/5-Workshop/5.4-deploy/4.1.4.2-lifecycle.png)
-![Tạo S3 Lifecycle Rule chuyển lớp lưu trữ sau 30/90 ngày và xóa multipart upload dở dang sau 7 ngày](/images/5-Workshop/5.4-deploy/4.1.4.3-lifecycle.png)
+![Tạo S3 Lifecycle Rule chuyển lớp lưu trữ sau 30/90 ngày và xóa multipart upload dở dang sau 7 ngày](../../../images/5-Workshop/5.4-deploy/4.1.4.1-lifecycle.png)
+![Tạo S3 Lifecycle Rule chuyển lớp lưu trữ sau 30/90 ngày và xóa multipart upload dở dang sau 7 ngày](../../../images/5-Workshop/5.4-deploy/4.1.4.2-lifecycle.png)
+![Tạo S3 Lifecycle Rule chuyển lớp lưu trữ sau 30/90 ngày và xóa multipart upload dở dang sau 7 ngày](../../../images/5-Workshop/5.4-deploy/4.1.4.3-lifecycle.png)
 *(Hình 5.4.3: Thiết lập Lifecycle Rule `project-f-seasonal-storage-tiering` trong tab `Management` của bucket tệp nghiệp vụ)*
 
 [Mẫu CORS trong repo](https://github.com/kazetani-SE/Project-F/blob/main/docs/aws/s3-cors-policy.json) · [Mẫu Lifecycle trong repo](https://github.com/kazetani-SE/Project-F/blob/main/docs/aws/s3-lifecycle-rule.json)

@@ -16,7 +16,7 @@ In this step, we will create two **Amazon S3** buckets in the **Singapore (`ap-s
 ## Step 1: Create Two Strictly Private S3 Buckets
 
 1. In the **AWS Management Console** search bar (Region **`Asia Pacific (Singapore) ap-southeast-1`**), type **`S3`** and open **Amazon S3**.
-![Search S3](/images/5-Workshop/5.4-deploy/4.1.1-s3-search.png)
+![Search S3](../../../images/5-Workshop/5.4-deploy/4.1.1-s3-search.png)
 2. Click the orange **`Create bucket`** button:
 - **Bucket type**: Select **`General purpose`**.
   - **Bucket name**: Enter your web frontend bucket name (for example: `project-f-fcode-web-<your-suffix>`).
@@ -25,14 +25,14 @@ In this step, we will create two **Amazon S3** buckets in the **Singapore (`ap-s
   - **Bucket Versioning**: Select **`Disable`**.
   - **Default encryption**: Keep the default **`Server-side encryption with Amazon S3 managed keys (SSE-S3)`**.
   - Scroll to the bottom of the page and click **`Create bucket`**.
-   ![Create bucket](/images/5-Workshop/5.4-deploy/4.1.2-create-bucket.png)
-   ![Bucket configuration-1](/images/5-Workshop/5.4-deploy/4.1.2.1-setting-bucket.png)
-   ![Bucket configuration-2](/images/5-Workshop/5.4-deploy/4.1.2.2-setting-bucket.png)
-   ![Bucket configuration-3](/images/5-Workshop/5.4-deploy/4.1.2.3-setting-bucket.png)
+   ![Create bucket](../../../images/5-Workshop/5.4-deploy/4.1.2-create-bucket.png)
+   ![Bucket configuration-1](../../../images/5-Workshop/5.4-deploy/4.1.2.1-setting-bucket.png)
+   ![Bucket configuration-2](../../../images/5-Workshop/5.4-deploy/4.1.2.2-setting-bucket.png)
+   ![Bucket configuration-3](../../../images/5-Workshop/5.4-deploy/4.1.2.3-setting-bucket.png)
 
 3. Click **`Create bucket`** again and repeat the exact same settings to create the second bucket for operational attachments: **`project-f-fcode-<your-suffix>`**.
 
-![Create 2 S3 Buckets with Block all public access and ACLs disabled](/images/5-Workshop/5.4-deploy/4.1.2.4-result.png)
+![Create 2 S3 Buckets with Block all public access and ACLs disabled](../../../images/5-Workshop/5.4-deploy/4.1.2.4-result.png)
 *(Figure 5.4.1: Creating the two buckets `project-f-fcode-web-<your-suffix>` and `project-f-fcode-<your-suffix>` with `Block all public access` enabled)*
 
 ---
@@ -73,9 +73,9 @@ To allow users' browsers to send `PUT` requests directly from the web UI to `pro
 ]
 ```
 
-![Configure CORS on project-f-fcode bucket to allow browser PUT/GET via Pre-signed URL](/images/5-Workshop/5.4-deploy/4.1.3.1-cors.png)
-![Configure CORS on project-f-fcode bucket to allow browser PUT/GET via Pre-signed URL](/images/5-Workshop/5.4-deploy/4.1.3.2-cors.png)
-![Configure CORS on project-f-fcode bucket to allow browser PUT/GET via Pre-signed URL](/images/5-Workshop/5.4-deploy/4.1.3.3-cors.png)
+![Configure CORS on project-f-fcode bucket to allow browser PUT/GET via Pre-signed URL](../../../images/5-Workshop/5.4-deploy/4.1.3.1-cors.png)
+![Configure CORS on project-f-fcode bucket to allow browser PUT/GET via Pre-signed URL](../../../images/5-Workshop/5.4-deploy/4.1.3.2-cors.png)
+![Configure CORS on project-f-fcode bucket to allow browser PUT/GET via Pre-signed URL](../../../images/5-Workshop/5.4-deploy/4.1.3.3-cors.png)
 *(Figure 5.4.2: Pasting the JSON configuration into `Cross-origin resource sharing (CORS)` on the operational file bucket and clicking `Save changes`)*
 
 ---
@@ -96,9 +96,9 @@ So that invoices and documents from past event seasons automatically transition 
       - Check **`Delete incomplete multipart uploads`** and enter **`7`** days.
 3. Click **`Create rule`** to finish.
 
-![Create S3 Lifecycle Rule to transition storage class after 30/90 days and delete incomplete multipart uploads after 7 days](/images/5-Workshop/5.4-deploy/4.1.4.1-lifecycle.png)
-![Create S3 Lifecycle Rule to transition storage class after 30/90 days and delete incomplete multipart uploads after 7 days](/images/5-Workshop/5.4-deploy/4.1.4.2-lifecycle.png)
-![Create S3 Lifecycle Rule to transition storage class after 30/90 days and delete incomplete multipart uploads after 7 days](/images/5-Workshop/5.4-deploy/4.1.4.3-lifecycle.png)
+![Create S3 Lifecycle Rule to transition storage class after 30/90 days and delete incomplete multipart uploads after 7 days](../../../images/5-Workshop/5.4-deploy/4.1.4.1-lifecycle.png)
+![Create S3 Lifecycle Rule to transition storage class after 30/90 days and delete incomplete multipart uploads after 7 days](../../../images/5-Workshop/5.4-deploy/4.1.4.2-lifecycle.png)
+![Create S3 Lifecycle Rule to transition storage class after 30/90 days and delete incomplete multipart uploads after 7 days](../../../images/5-Workshop/5.4-deploy/4.1.4.3-lifecycle.png)
 *(Figure 5.4.3: Configuring the `project-f-seasonal-storage-tiering` Lifecycle Rule in the `Management` tab of the operational file bucket)*
 
 [CORS sample in repo](https://github.com/kazetani-SE/Project-F/blob/main/docs/aws/s3-cors-policy.json) · [Lifecycle sample in repo](https://github.com/kazetani-SE/Project-F/blob/main/docs/aws/s3-lifecycle-rule.json)
