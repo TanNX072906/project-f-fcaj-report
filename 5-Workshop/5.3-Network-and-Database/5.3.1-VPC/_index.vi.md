@@ -13,26 +13,41 @@ Trong bước này, chúng ta sẽ tạo mạng ảo **VPC** trải trên 2 vùn
 
 Để tạo nhanh toàn bộ cấu trúc mạng chuẩn mà không phải gõ lẻ từng bảng định tuyến, bạn dùng trình khởi tạo trực quan **VPC and more** trên AWS Console:
 
-1. Trên thanh tìm kiếm **AWS Management Console** (đảm bảo góc trên bên phải đang chọn **`Asia Pacific (Singapore) ap-southeast-1`**), bạn gõ **`VPC`** và mở dịch vụ.
-2. Ngay tại trang **VPC dashboard**, bạn bấm nút màu cam **`Create VPC`**.
-3. Tại mục **Resources to create**, chọn ô **`VPC and more`**:
-   - **Name tag auto-generation**: Điền `projectf` (AWS sẽ tự đặt tên VPC là `projectf-vpc`).
+1. Trên thanh tìm kiếm **AWS Management Console** (đảm bảo góc trên bên phải đang chọn **`Asia Pacific (Singapore) ap-southeast-1`**), bạn gõ **`VPC`** và mở dịch vụ **VPC**.
+
+![Tìm kiếm và mở dịch vụ VPC trên AWS Console](/images/5-Workshop/5.3-Network-and-Database/01-vpc-search.jpg)
+
+2. Ở menu bên trái, chọn **`Your VPCs`** rồi bấm nút **`Create VPC`** ở góc trên bên phải.
+
+![Bấm nút Create VPC tại trang Your VPCs](/images/5-Workshop/5.3-Network-and-Database/02-vpc-create-btn.png)
+
+3. Tại mục **Resources to create**, chọn ô **`VPC and more`** rồi điền:
+   - **Name tag auto-generation**: Giữ tích **`Auto-generate`** và điền `projectf` (AWS sẽ tự đặt tên VPC là `projectf-vpc`).
    - **IPv4 CIDR block**: Điền `10.0.0.0/16`.
-   - **Number of Availability Zones (AZs)**: Chọn **`2`** (mở rộng *Customize AZs* để chắc chắn đang chọn `ap-southeast-1a` và `ap-southeast-1b`).
+   - **IPv6 CIDR block**: Giữ **`No IPv6 CIDR block`**.
+   - **Tenancy**: Giữ **`Default`**.
+
+![Chọn VPC and more, đặt tên projectf và CIDR 10.0.0.0/16](/images/5-Workshop/5.3-Network-and-Database/03-vpc-and-more-settings.png)
+
+4. Kéo xuống phần số lượng AZ và Subnet:
+   - **Number of Availability Zones (AZs)**: Chọn **`2`**.
    - **Number of public subnets**: Chọn **`2`**.
    - **Number of private subnets**: Chọn **`2`**.
-   - Mở rộng mục **Customize subnets CIDR blocks** và điền lần lượt:
-     - **Public subnet in ap-southeast-1a**: `10.0.0.0/20`
-     - **Public subnet in ap-southeast-1b**: `10.0.16.0/20`
-     - **Private subnet in ap-southeast-1a**: `10.0.128.0/20`
-     - **Private subnet in ap-southeast-1b**: `10.0.144.0/20`
-   - **NAT gateways ($)**: Chọn **`None`** *(chúng ta không dùng NAT Gateway để tiết kiệm hơn $32/tháng)*.
-   - **VPC endpoints**: Chọn **`S3 Gateway`** *(AWS sẽ tự động gắn S3 Gateway Endpoint miễn phí vào cả bảng định tuyến Public và Private)*.
-   - **DNS options**: Tích chọn cả 2 ô **`Enable DNS hostnames`** và **`Enable DNS resolution`**.
-4. Kiểm tra sơ đồ **Preview** bên phải rồi kéo xuống cuối trang bấm nút **`Create VPC`**.
+   - *(Tùy chọn)* Mở rộng **Customize subnets CIDR blocks** nếu muốn đặt đúng dải theo thiết kế: Public `10.0.0.0/20` và `10.0.16.0/20`; Private `10.0.128.0/20` và `10.0.144.0/20`.
 
-![Khởi tạo VPC 2 AZ kèm 4 Subnets, Internet Gateway và S3 Gateway Endpoint trên VPC Console](/images/5-Workshop/5.3-Network-and-Database/01-create-vpc-and-more.png)
-*(Hình 5.3.1: Chọn `VPC and more`, cấu hình CIDR `10.0.0.0/16`, 2 Public Subnets, 2 Private Subnets, `NAT gateways = None` và `VPC endpoints = S3 Gateway`)*
+![Chọn 2 AZ, 2 public subnets và 2 private subnets](/images/5-Workshop/5.3-Network-and-Database/04-vpc-az-subnets.jpg)
+
+5. Kéo xuống tiếp và cấu hình:
+   - **NAT gateways ($)**: Chọn **`None`** *(không dùng NAT Gateway để tiết kiệm hơn $32/tháng)*.
+   - **VPC endpoints**: Chọn **`S3 Gateway`** *(AWS tự gắn S3 Gateway Endpoint miễn phí vào các bảng định tuyến)*.
+   - **DNS options**: Tích chọn cả 2 ô **`Enable DNS hostnames`** và **`Enable DNS resolution`**.
+   - Kiểm tra sơ đồ **Preview** bên phải rồi bấm nút **`Create VPC`**.
+
+![Chọn NAT gateways None, S3 Gateway, bật DNS hostnames và bấm Create VPC](/images/5-Workshop/5.3-Network-and-Database/05-vpc-nat-endpoint-dns.jpg)
+
+6. Khi tạo xong, trang chi tiết `projectf-vpc` hiển thị **Resource map** gồm 4 Subnets, các Route tables, Internet Gateway (`projectf-igw`) và S3 Gateway Endpoint (`projectf-vpce-s3`). Bạn **copy lại VPC ID** để dùng ở các bước sau.
+
+![Resource map của projectf-vpc sau khi tạo thành công](/images/5-Workshop/5.3-Network-and-Database/06-vpc-created-resource-map.jpg)
 
 ---
 
@@ -40,13 +55,21 @@ Trong bước này, chúng ta sẽ tạo mạng ảo **VPC** trải trên 2 vùn
 
 Vì các task ECS Fargate của chúng ta sẽ chạy trong Public Subnet (được khóa Inbound bằng Security Group) để gọi trực tiếp ra Cognito, SES và Bedrock mà không tốn phí NAT Gateway, bạn bật cờ tự động cấp IP cho 2 Public Subnets như sau:
 
-1. Ở menu bên trái của trang **VPC**, bạn chọn **`Subnets`**.
-2. Tích chọn **`projectf-subnet-public1-ap-southeast-1a`** → bấm nút **`Actions`** ở góc phải → chọn **`Edit subnet settings`**.
-3. Tại mục **Auto-assign IP settings**, tích vào ô **`Enable auto-assign public IPv4 address`** → bấm **`Save`**.
-4. Lặp lại y hệt thao tác trên cho **`projectf-subnet-public2-ap-southeast-1b`**.
+1. Ở menu bên trái của trang **VPC**, bạn chọn **`Subnets`** và gõ `projectf` vào ô lọc để hiển thị đúng 4 Subnets vừa tạo.
 
-![Bật Enable auto-assign public IPv4 address cho 2 Public Subnets](/images/5-Workshop/5.3-Network-and-Database/02-enable-auto-assign-public-ip.png)
-*(Hình 5.3.2: Vào `Subnets → Actions → Edit subnet settings` và tích chọn `Enable auto-assign public IPv4 address` cho cả 2 Public Subnets)*
+![Danh sách 4 Subnets của projectf-vpc](/images/5-Workshop/5.3-Network-and-Database/07-subnets-list.png)
+
+2. Tích chọn một Public Subnet (ví dụ `projectf-subnet-public2-ap-southeast-1b`) → bấm nút **`Actions`** ở góc phải → chọn **`Edit subnet settings`**.
+
+![Chọn Public Subnet rồi bấm Actions và Edit subnet settings](/images/5-Workshop/5.3-Network-and-Database/08-subnet-edit-settings-menu.jpg)
+
+3. Tại mục **Auto-assign IP settings**, tích vào ô **`Enable auto-assign public IPv4 address`** → kéo xuống cuối trang bấm **`Save`**.
+
+![Tích Enable auto-assign public IPv4 address cho Public Subnet](/images/5-Workshop/5.3-Network-and-Database/09-subnet-public-auto-assign-ip.jpg)
+
+4. Lặp lại y hệt thao tác trên cho Public Subnet còn lại (`projectf-subnet-public1-ap-southeast-1a`): tích chọn subnet → `Actions` → `Edit subnet settings` → tích `Enable auto-assign public IPv4 address` → `Save`.
+
+![Chọn Public Subnet public1 rồi bấm Actions và Edit subnet settings](/images/5-Workshop/5.3-Network-and-Database/10-subnet-public1-edit-menu.png)
 
 ---
 
@@ -60,18 +83,31 @@ Internet -> CloudFront (Prefix List) -> [alb-sg :80] -> [projectf-ecs-sg :8080] 
 
 ### 3.1. Tạo Security Group thứ nhất cho ALB (`alb-sg`)
 
-1. Ở menu bên trái của **VPC**, bạn chọn **`Security groups`** (dưới nhóm *Security*) → bấm nút **`Create security group`**.
-2. Tại mục **Basic details**:
+1. Trên thanh tìm kiếm **AWS Management Console**, bạn gõ **`Security groups`** và chọn mục **Security groups** (hoặc chọn trực tiếp ở menu bên trái trong trang **VPC**).
+
+![Tìm kiếm và mở Security groups trên AWS Console](/images/5-Workshop/5.3-Network-and-Database/11-sg-search.jpg)
+
+2. Bấm nút **`Create security group`** ở góc trên bên phải.
+
+![Bấm nút Create security group](/images/5-Workshop/5.3-Network-and-Database/12-sg-create-btn.png)
+
+3. Tại mục **Basic details**:
    - **Security group name**: Điền `alb-sg`
    - **Description**: Điền `Allow HTTP traffic only from CloudFront origin-facing prefix list`
    - **VPC**: Xổ danh sách và chọn **`projectf-vpc`** vừa tạo ở Bước 1.
-3. Tại mục **Inbound rules**, bấm **`Add rule`**:
-   - **Type**: Chọn **`HTTP`** (Port `80`).
-   - **Source**: Chọn **`Custom`** → gõ vào ô bên cạnh chữ `pl-` và chọn **`com.amazonaws.global.cloudfront.origin-facing (pl-31a34658)`**.
-4. Giữ nguyên **Outbound rules** mặc định (`All traffic` → `0.0.0.0/0`), kéo xuống cuối trang bấm **`Create security group`**.
 
-![Tạo Security Group alb-sg chỉ mở cổng 80 cho CloudFront Prefix List](/images/5-Workshop/5.3-Network-and-Database/03-create-alb-sg.png)
-*(Hình 5.3.3: Cấu hình `alb-sg` trong `projectf-vpc` với Inbound `HTTP (80)` từ Prefix List của CloudFront)*
+![Điền Basic details và chọn projectf-vpc cho alb-sg](/images/5-Workshop/5.3-Network-and-Database/13-alb-sg-basic-details.png)
+
+4. Tại mục **Inbound rules**, bấm **`Add rule`**:
+   - **Type**: Chọn **`HTTP`** (Port `80`).
+   - **Source**: Chọn **`Custom`** → gõ `pl-31a34658` và chọn **`com.amazonaws.global.cloudfront.origin-facing (pl-31a34658)`**.
+   - Giữ nguyên **Outbound rules** mặc định (`All traffic` → `0.0.0.0/0`), kéo xuống cuối trang bấm **`Create security group`**.
+
+![Cấu hình Inbound rule HTTP 80 từ pl-31a34658 và bấm Create security group](/images/5-Workshop/5.3-Network-and-Database/14-alb-sg-inbound-rules.png)
+
+5. Khi màn hình hiển thị thông báo xanh **`Security group (... | alb-sg) was created successfully`** là hoàn tất.
+
+![Tạo Security Group alb-sg thành công](/images/5-Workshop/5.3-Network-and-Database/15-alb-sg-created.png)
 
 ### 3.2. Tạo Security Group thứ hai cho ECS Fargate (`projectf-ecs-sg`)
 
@@ -86,8 +122,9 @@ Internet -> CloudFront (Prefix List) -> [alb-sg :80] -> [projectf-ecs-sg :8080] 
    - **Source**: Chọn **`Custom`** → gõ `alb-sg` và chọn đúng Security Group **`alb-sg`** vừa tạo ở mục 3.1.
 4. Bấm **`Create security group`**.
 
-![Tạo Security Group projectf-ecs-sg chỉ nhận kết nối cổng 8080 từ alb-sg](/images/5-Workshop/5.3-Network-and-Database/04-create-ecs-sg.png)
-*(Hình 5.3.4: Cấu hình `projectf-ecs-sg` chỉ mở cổng `8080` cho nguồn là `alb-sg`)*
+![Cấu hình Security Group projectf-ecs-sg mở cổng 8080 từ alb-sg](/images/5-Workshop/5.3-Network-and-Database/16-ecs-sg-config.png)
+
+![Tạo Security Group projectf-ecs-sg thành công](/images/5-Workshop/5.3-Network-and-Database/17-ecs-sg-created.png)
 
 ### 3.3. Tạo Security Group thứ ba cho Amazon RDS (`rds-sg`)
 
@@ -97,12 +134,12 @@ Internet -> CloudFront (Prefix List) -> [alb-sg :80] -> [projectf-ecs-sg :8080] 
    - **Description**: Điền `Allow PostgreSQL 5432 from ECS security group`
    - **VPC**: Chọn **`projectf-vpc`**.
 3. Tại mục **Inbound rules**, bấm **`Add rule`**:
-   - **Type**: Chọn **`PostgreSQL`** (Port `5432`).
-   - **Source**: Chọn **`Custom`** → gõ `projectf-ecs-sg` và chọn Security Group **`projectf-ecs-sg`** vừa tạo ở mục 3.2.
-   - *(Lưu ý thực hành: Nếu ở bước `5.3.2` tiếp theo bạn cần kết nối từ DBeaver trên máy tính cá nhân để nạp file SQL lần đầu tiên, bạn bấm `Add rule` thêm 1 dòng `PostgreSQL (5432)` với `Source = My IP`, và ngay sau khi nạp xong SQL chúng ta sẽ xóa dòng `My IP` đó đi).*
+   - **Dòng 1**: **Type** chọn **`PostgreSQL`** (Port `5432`), **Source** chọn **`Custom`** → gõ `projectf-ecs-sg` và chọn Security Group **`projectf-ecs-sg`** vừa tạo ở mục 3.2.
+   - **Dòng 2 (mở tạm để nạp SQL từ máy cá nhân ở mục `5.3.2`)**: Bấm **`Add rule`**, **Type** chọn **`PostgreSQL`** (Port `5432`), **Source** chọn **`Anywhere-IPv4`** (`0.0.0.0/0`). *(Ngay sau khi nạp xong file SQL ở mục `5.3.2`, chúng ta sẽ xóa dòng này đi để khóa kín Database).*
 4. Bấm **`Create security group`**.
 
-![Tạo Security Group rds-sg cho phép cổng 5432 từ projectf-ecs-sg](/images/5-Workshop/5.3-Network-and-Database/05-create-rds-sg.png)
-*(Hình 5.3.5: Cấu hình `rds-sg` mở cổng `5432` cho `projectf-ecs-sg`)*
+![Cấu hình Security Group rds-sg mở cổng 5432 từ projectf-ecs-sg và tạm thời Anywhere-IPv4](/images/5-Workshop/5.3-Network-and-Database/18-rds-sg-config.png)
+
+![Tạo Security Group rds-sg thành công](/images/5-Workshop/5.3-Network-and-Database/19-rds-sg-created.png)
 
 [Tài liệu tham khảo AWS về S3 Gateway Endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html)
