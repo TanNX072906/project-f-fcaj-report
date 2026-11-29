@@ -13,9 +13,9 @@
 - **Link Sản phẩm Thực tế (Live Production)**: https://d1tfb39o1ucbfq.cloudfront.net
 - **Kho mã nguồn (GitHub Repository)**: https://github.com/kazetani-SE/Project-F
 - **Thành viên thực hiện (3 thành viên — Dual-Axis Ownership)**:
-  1. **Thành viên 1 (Leader — Core Platform & AWS Networking/Compute/CI-CD)**: Quản lý Nhân sự & Sự kiện đa mùa; thiết kế VPC, Security Groups, ALB, ECS Fargate Auto Scaling, ECR, Cognito & GitHub Actions IAM OIDC.
-  2. **Thành viên 2 (Finance Analytics & AWS Database/Observability)**: Quản lý Dự toán, Duyệt chi, Benchmark giá & SQL Views; vận hành RDS PostgreSQL 18, SSM Parameter Store, CloudWatch Logs/Alarms, SNS & CloudTrail.
-  3. **Thành viên 3 (Media/Knowledge AI & AWS Edge/Storage/GenAI)**: Quản lý Tài liệu phân nhánh phiên bản, Ấn phẩm & Kho tri thức Post-Mortem/FAQ/Feedback; triển khai S3 Pre-signed URLs, S3 Lifecycle, CloudFront + OAC + Function, AWS WAF & Amazon Bedrock (Sydney).
+  1. **Nguyễn Xuân Tân**
+  2. **Nguyễn Huy Phong**
+  3. **Nguyễn Trọng Hiếu**
 
 ### 2. Tóm Tắt Bài Toán & Giải Pháp Đám Mây
 Các Câu lạc bộ sinh viên thường tổ chức 10–20 sự kiện mỗi năm nhưng quản lý phân mảnh qua bảng tính rời rạc, dẫn đến thất thoát chứng từ chi tiêu, nghẽn cổ chai khi tải ấn phẩm dung lượng lớn và mất mát kinh nghiệm tổ chức khi chuyển giao nhiệm kỳ. **Project F** giải quyết triệt để bài toán này bằng kiến trúc đám mây AWS bảo mật, co giãn tự động và tối ưu chi phí:

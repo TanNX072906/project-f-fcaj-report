@@ -27,4 +27,4 @@ Bảng dùng số liệu trong bản xuất AWS Pricing Calculator của nhóm. 
 
 Khi chạy lab, cập nhật số IPv4, giờ Fargate, LCU, dung lượng RDS và lượng token theo tài khoản của bạn. Kiểm tra credit và hạn mức trực tiếp trong Billing.
 
-[Kiến trúc Project F](https://github.com/kazetani-SE/Project-F/blob/main/docs/ARCHITECTURE_AND_AWS.md) · [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=b6a208ca352a8b02801e4ce27856c27ab144462f)
+[AWS Pricing Calculator](https://calculator.aws/#/estimate?id=b6a208ca352a8b02801e4ce27856c27ab144462f)
