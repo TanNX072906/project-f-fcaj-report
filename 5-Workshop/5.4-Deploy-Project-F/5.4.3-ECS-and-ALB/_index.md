@@ -243,9 +243,10 @@ So the Fargate container has a log destination from the very first second of sta
 ![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.3-fargate.png)
 ![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.4-fargate.png)
 ![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.5-fargate.png)
-![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.6-fargate.png)
+![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.6-fargate.jpg)
 ![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.7-fargate.png)
-![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.8-fargate.png)
+![Provision ECS Fargate Service with ALB and Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.8-fargate.jpg)
+![Set the scale-in cooldown to 300 seconds and choose Create Service](/images/5-Workshop/5.4-deploy/4.2.12.9-fargate.png)
 *(Figure 5.4.14: Configuring `project-f-backend-service` across two Public Subnets with `Public IP = Turned on`, attaching `projectf-ecs-sg`, `project-f-backend-ecs`, and `1–2 tasks` Auto Scaling)*
 
 > **Note**: Immediately after creating the Service, if you have not run GitHub Actions yet, the `project-f-backend` ECR repository will still be empty (no `:latest` image yet). Do not worry! In Section **`5.4.4`** next, when we click **`Run workflow`** on the forked GitHub repository, GitHub Actions will automatically build and push the Docker image to ECR and bring `project-f-backend-service` to the **`Running / Healthy`** state!

@@ -239,13 +239,14 @@ Khi đã có đầy đủ Database (`5.3.2`), S3 Bucket (`5.4.1`) và Cognito / 
 7. Kéo xuống cuối trang và bấm nút **`Create`**.
 
 ![Khởi tạo ECS Fargate Service gắn ALB và Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.1-fargate.png)
-![Khởi tạo ECS Fargate Service gắn ALB và Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.2-fargate.png)
-![Khởi tạo ECS Fargate Service gắn ALB và Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.3-fargate.png)
-![Khởi tạo ECS Fargate Service gắn ALB và Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.4-fargate.png)
-![Khởi tạo ECS Fargate Service gắn ALB và Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.5-fargate.png)
-![Khởi tạo ECS Fargate Service gắn ALB và Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.6-fargate.png)
-![Khởi tạo ECS Fargate Service gắn ALB và Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.7-fargate.png)
-![Khởi tạo ECS Fargate Service gắn ALB và Auto Scaling 1-2 tasks](/images/5-Workshop/5.4-deploy/4.2.12.8-fargate.png)
+![Chọn Task definition family và Service name](/images/5-Workshop/5.4-deploy/4.2.12.2-fargate.png)
+![Chọn Compute options Launch type Fargate](/images/5-Workshop/5.4-deploy/4.2.12.3-fargate.png)
+![Cấu hình Deployment configuration với Health check grace period 120s và Circuit breaker](/images/5-Workshop/5.4-deploy/4.2.12.4-fargate.png)
+![Cấu hình Networking chọn projectf-vpc, 2 Public Subnets, projectf-ecs-sg và Public IP Turned on](/images/5-Workshop/5.4-deploy/4.2.12.5-fargate.png)
+![Cấu hình Load balancing chọn Application Load Balancer project-f-alb](/images/5-Workshop/5.4-deploy/4.2.12.6-fargate.jpg)
+![Chọn Target group project-f-backend-ecs và Health check /api/v3/api-docs](/images/5-Workshop/5.4-deploy/4.2.12.7-fargate.png)
+![Cấu hình Service auto scaling 1-2 tasks Target tracking CPU 70%](/images/5-Workshop/5.4-deploy/4.2.12.8-fargate.jpg)
+![Hoàn tất Scale-in cooldown 300s và bấm Create Service](/images/5-Workshop/5.4-deploy/4.2.12.9-fargate.png)
 *(Hình 5.4.14: Cấu hình `project-f-backend-service` trên 2 Public Subnets với `Public IP = Turned on`, gắn `project-f-ecs-sg`, `project-f-backend-ecs` và Auto Scaling `1–2 tasks`)*
 
 > **Lưu ý**: Ngay lúc mới tạo Service, nếu bạn chưa chạy GitHub Actions lần nào thì kho ECR `project-f-backend` đang trống (chưa có image `:latest`). Đừng lo! Ở mục **`5.4.4`** ngay tiếp theo, khi chúng ta bấm **`Run workflow`** trên bản Fork GitHub, GitHub Actions sẽ tự động build Docker image đẩy lên ECR và kích hoạt `project-f-backend-service` chuyển sang trạng thái **`Running / Healthy`**!
