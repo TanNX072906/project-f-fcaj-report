@@ -1,15 +1,50 @@
 ---
-title: "Amazon S3 and presigned URLs"
+title: "Amazon S3 and Pre-signed URL Configuration"
 weight: 1
 chapter: false
 pre: "<b>5.4.1. </b>"
 ---
 
-## Step 1. Create two private S3 buckets
-In Singapore, create `project-f-fcode-web-<your-suffix>` for the web build and `project-f-fcode-<your-suffix>` for files. Keep **Block all public access**, **Bucket owner enforced**, and SSE-S3 enabled. Record both names. CloudFront will read the web bucket through OAC.
+In this step, we will create two **Amazon S3** buckets in the **Singapore (`ap-southeast-1`)** Region:
+- **Bucket 1 (`project-f-fcode-web-<your-suffix>`)**: Stores static assets for the React SPA frontend (restricted to CloudFront access via OAC in Section `5.4.4`).
+- **Bucket 2 (`project-f-fcode-<your-suffix>`)**: Stores operational attachments (PDF/image invoices, planning documents, media assets) uploaded and downloaded directly by the browser using **S3 Pre-signed URLs**.
 
-## Step 2. Configure CORS on the file bucket
-Open **Permissions → Cross-origin resource sharing → Edit**. Apply the JSON below, replacing the origin with the actual CloudFront HTTPS origin. The browser uses the presigned URL to upload directly to this bucket.
+*(Note: S3 bucket names are globally unique, so append your initials or a random number suffix to the bucket names, for example: `project-f-fcode-web-tan01` and `project-f-fcode-tan01`).*
+
+---
+
+## Step 1: Create Two Strictly Private S3 Buckets
+
+1. In the **AWS Management Console** search bar (Region **`Asia Pacific (Singapore) ap-southeast-1`**), type **`S3`** and open **Amazon S3**.
+![Search S3](../../../images/5-Workshop/5.4-deploy/4.1.1-s3-search.png)
+2. Click the orange **`Create bucket`** button:
+- **Bucket type**: Select **`General purpose`**.
+  - **Bucket name**: Enter your web frontend bucket name (for example: `project-f-fcode-web-<your-suffix>`).
+  - **Object Ownership**: Keep the default **`ACLs disabled (recommended)`** (*Bucket owner enforced*).
+  - **Block Public Access settings for this bucket**: Keep **`Block all public access`** checked *(do not make the bucket public)*.
+  - **Bucket Versioning**: Select **`Disable`**.
+  - **Default encryption**: Keep the default **`Server-side encryption with Amazon S3 managed keys (SSE-S3)`**.
+  - Scroll to the bottom of the page and click **`Create bucket`**.
+   ![Create bucket](../../../images/5-Workshop/5.4-deploy/4.1.2-create-bucket.png)
+   ![Bucket configuration-1](../../../images/5-Workshop/5.4-deploy/4.1.2.1-setting-bucket.png)
+   ![Bucket configuration-2](../../../images/5-Workshop/5.4-deploy/4.1.2.2-setting-bucket.png)
+   ![Bucket configuration-3](../../../images/5-Workshop/5.4-deploy/4.1.2.3-setting-bucket.png)
+
+3. Click **`Create bucket`** again and repeat the exact same settings to create the second bucket for operational attachments: **`project-f-fcode-<your-suffix>`**.
+
+![Create 2 S3 Buckets with Block all public access and ACLs disabled](/images/5-Workshop/5.4-deploy/4.1.2.4-result.png)
+*(Figure 5.4.1: Creating the two buckets `project-f-fcode-web-<your-suffix>` and `project-f-fcode-<your-suffix>` with `Block all public access` enabled)*
+
+---
+
+## Step 2: Configure CORS for the Operational File Bucket (`project-f-fcode-<your-suffix>`)
+
+To allow users' browsers to send `PUT` requests directly from the web UI to `project-f-fcode-<your-suffix>` using a **Pre-signed URL** for PDFs and images, configure **CORS** on this bucket:
+
+1. In the **General purpose buckets** list, click the name of your operational file bucket **`project-f-fcode-<your-suffix>`**.
+2. Switch to the **`Permissions`** tab → scroll to the bottom to find **Cross-origin resource sharing (CORS)** and click **`Edit`**.
+3. Paste the JSON configuration below into the editor and click **`Save changes`**:
+   *(Here we use `"https://*.cloudfront.net"` to match the CloudFront domain created in Section `5.4.4`; once you have your exact CloudFront domain, you can replace it with your specific domain)*:
 
 ```json
 [
@@ -38,11 +73,32 @@ Open **Permissions → Cross-origin resource sharing → Edit**. Apply the JSON 
 ]
 ```
 
-## Step 3. Configure a lifecycle rule
-In **Management → Create lifecycle rule**, configure the storage-class transitions and incomplete multipart cleanup for lab objects. Check that the chosen archive classes suit the application's retrieval needs.
+![Configure CORS on project-f-fcode bucket to allow browser PUT/GET via Pre-signed URL](/images/5-Workshop/5.4-deploy/4.1.3.1-cors.png)
+![Configure CORS on project-f-fcode bucket to allow browser PUT/GET via Pre-signed URL](/images/5-Workshop/5.4-deploy/4.1.3.2-cors.png)
+![Configure CORS on project-f-fcode bucket to allow browser PUT/GET via Pre-signed URL](/images/5-Workshop/5.4-deploy/4.1.3.3-cors.png)
+*(Figure 5.4.2: Pasting the JSON configuration into `Cross-origin resource sharing (CORS)` on the operational file bucket and clicking `Save changes`)*
 
-<!-- Screenshot: Create private s3 buckets (/images/5-Workshop/5.4-Deploy-Project-F/01-create-private-s3-buckets.png) -->
+---
 
-<!-- Screenshot: S3 media cors config (/images/5-Workshop/5.4-Deploy-Project-F/02-s3-media-cors-config.png) -->
+## Step 3: Set Up an S3 Lifecycle Rule to Automatically Optimize Storage Costs
 
-<!-- Screenshot: S3 lifecycle rule (/images/5-Workshop/5.4-Deploy-Project-F/03-s3-lifecycle-rule.png) -->
+So that invoices and documents from past event seasons automatically transition to lower-cost cold storage and incomplete uploads are cleaned up automatically, configure a **Lifecycle Rule** on the same bucket **`project-f-fcode-<your-suffix>`**:
+
+1. Inside the **`project-f-fcode-<your-suffix>`** bucket view, switch to the **`Management`** tab.
+2. Under **Lifecycle rules**, click **`Create lifecycle rule`**:
+  - **Lifecycle rule name**: Enter `project-f-seasonal-storage-tiering`
+  - **Choose a rule scope**: Select **`Apply to all objects in the bucket`** → check the confirmation box **`I acknowledge that this rule will apply to all objects in the bucket`**.
+  - Under **Lifecycle rule actions**, check both options:
+    - **`Transition current versions of objects between storage classes`**:
+      - Row 1: Select **`Standard-IA`** and enter **`30`** in *Days after object creation*.
+      - Click **`Add transition`** → Row 2: Select **`Glacier Instant Retrieval`** (or *Glacier Flexible Retrieval*) and enter **`90`** in *Days after object creation*.
+    - **`Delete expired object delete markers or incomplete multipart uploads`**:
+      - Check **`Delete incomplete multipart uploads`** and enter **`7`** days.
+3. Click **`Create rule`** to finish.
+
+![Create S3 Lifecycle Rule to transition storage class after 30/90 days and delete incomplete multipart uploads after 7 days](/images/5-Workshop/5.4-deploy/4.1.4.1-lifecycle.png)
+![Create S3 Lifecycle Rule to transition storage class after 30/90 days and delete incomplete multipart uploads after 7 days](/images/5-Workshop/5.4-deploy/4.1.4.2-lifecycle.png)
+![Create S3 Lifecycle Rule to transition storage class after 30/90 days and delete incomplete multipart uploads after 7 days](/images/5-Workshop/5.4-deploy/4.1.4.3-lifecycle.png)
+*(Figure 5.4.3: Configuring the `project-f-seasonal-storage-tiering` Lifecycle Rule in the `Management` tab of the operational file bucket)*
+
+[CORS sample in repo](https://github.com/kazetani-SE/Project-F/blob/main/docs/aws/s3-cors-policy.json) · [Lifecycle sample in repo](https://github.com/kazetani-SE/Project-F/blob/main/docs/aws/s3-lifecycle-rule.json)
