@@ -1,16 +1,16 @@
 {
-	"Name": "Project F - AWS Infrastructure Estimate",
+	"Name": "My Estimate",
 	"Total Cost": {
-		"monthly": "74.09",
+		"monthly": "77.74",
 		"upfront": "0.00",
-		"12 months": "889.08"
+		"12 months": "932.88"
 	},
 	"Metadata": {
 		"Currency": "USD",
 		"Locale": "en_US",
-		"Created On": "20:42:01 27/11/2026",
+		"Created On": "20:53:20 27/11/2026",
 		"Legal Disclaimer": "AWS Pricing Calculator provides only an estimate of your AWS fees and doesn't include any taxes that might apply. Your actual fees depend on a variety of factors, including your actual usage of AWS services.",
-		"Share Url": "https://calculator.aws/#/estimate?id=75880d1b64a6228dfacdbb4d2aae89d31dc4f24f"
+		"Share Url": "https://calculator.aws/#/estimate?id=b6a208ca352a8b02801e4ce27856c27ab144462f"
 	},
 	"Groups": {
 		"Services": [
@@ -176,13 +176,12 @@
 				"Region": "Asia Pacific (Singapore)",
 				"Status": "",
 				"Service Cost": {
-					"monthly": "7.30",
+					"monthly": "10.95",
 					"upfront": "0.00",
-					"12 months": "87.60"
+					"12 months": "131.40"
 				},
 				"Properties": {
-					"Number of In-use public IPv4 addresses": "1",
-					"Number of Idle public IPv4 addresses": "1"
+					"Number of In-use public IPv4 addresses": "3"
 				}
 			}
 		]
