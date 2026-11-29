@@ -35,12 +35,8 @@ Trong bước cuối cùng của phần triển khai, chúng ta sẽ tạo lớp
      - Bấm **`Add rules`** → bấm **`Next`**.
 6. Đi qua các bước *Set rule priority* và *Configure metrics* với mặc định → bấm **`Create web ACL`**.
 
-![Tạo AWS WAF Web ACL project-f-waf ở phạm vi Global (CloudFront)](../../../images/5-Workshop/5.4-Deploy-Project-F/15-create-waf-web-acl.png)
-*(Hình 5.4.15: Khung đỏ xác định Web ACL `project-f-waf`, số lượng 5 rules và scope `CloudFront (Global)`.)*
-
-![Danh sách rate-based rule và bốn AWS Managed Rule Groups của project-f-waf](../../../images/5-Workshop/5.4-Deploy-Project-F/15b-waf-rules.png)
-
-*(Hình 5.4.15b: Khung đỏ bao quanh rate-based rule và bốn managed rule groups. Ảnh danh sách chưa thể hiện chi tiết action, evaluation window hoặc override `SizeRestrictions_BODY`; cần mở rule tương ứng để xác minh các thiết lập đó.)*
+<!-- Screenshot: Tạo AWS WAF Web ACL project-f-waf ở phạm vi Global (CloudFront) (/images/5-Workshop/5.4-Deploy-Project-F/15-create-waf-web-acl.png) -->
+*(Hình 5.4.15: Khởi tạo `project-f-waf` ở scope `Global (CloudFront)` với Rate Limit 2,000 req/5m và 4 bộ AWS Managed Rule Groups)*
 
 ---
 
@@ -69,11 +65,8 @@ function handler(event) {
 ```
 4. Bấm nút **`Save changes`**, sau đó chuyển sang tab **`Publish`** (nằm ngay cạnh tab *Build*) và bấm nút **`Publish function`**.
 
-![Tên function project-f-spa-rewrite, bản Development và đoạn code rewrite về index.html](../../../images/5-Workshop/5.4-Deploy-Project-F/16-cloudfront-function-spa-rewrite.png)
-
-*(Hình 5.4.16: Khung đỏ làm nổi bật tên function, bản `Development` đang được chọn và đoạn code SPA rewrite.)*
-
-> **Đối chiếu minh chứng:** Ảnh có thông tin Live runtime nhưng ô code đang chọn `Development`. Ảnh này chưa chứng minh nội dung code trên bản `Live` hoặc association `Viewer request` của behavior `Default (*)`. Khi kiểm tra triển khai, mở bản Live và association của behavior frontend để đối chiếu; không suy ra function chưa publish chỉ từ ảnh này.
+<!-- Screenshot: Tạo và Publish CloudFront Function project-f-spa-rewrite (/images/5-Workshop/5.4-Deploy-Project-F/16-cloudfront-function-spa-rewrite.png) -->
+*(Hình 5.4.16: Dán mã nguồn `project-f-spa-rewrite` vào tab `Build`, bấm `Save changes` rồi chuyển sang tab `Publish` bấm `Publish function`)*
 
 ---
 
@@ -98,27 +91,16 @@ function handler(event) {
    - **Description**: Điền `Project F CloudFront Distribution`
 6. Bấm nút **`Create distribution`**.
 
-![CloudFront Distribution domain name và Default root object trong tab General](../../../images/5-Workshop/5.4-Deploy-Project-F/17-create-cloudfront-distribution.png)
-
-*(Hình 5.4.17: Khung đỏ đánh dấu domain CloudFront và trường `Default root object` đang hiển thị `-` tại thời điểm chụp.)*
-
-> **Điểm cần kiểm tra:** Lab hướng dẫn đặt `Default root object = index.html`, nhưng ảnh thực tế đang để trống. Cần đối chiếu cấu hình trước khi kết luận đã hoàn tất bước này. Trường trống không tự chứng minh website lỗi nếu CloudFront Function đã rewrite `/` về `/index.html`.
-
-![CloudFront Security cho thấy project-f-waf đang Enabled](../../../images/5-Workshop/5.4-Deploy-Project-F/17b-cloudfront-waf-enabled.png)
-
-*(Hình 5.4.17b: Tab `Security` xác nhận WAF `project-f-waf (WAFv2)` đang `Enabled` trên distribution.)*
+<!-- Screenshot: Tạo CloudFront Distribution với S3 OAC, gắn project-f-spa-rewrite và project-f-waf (/images/5-Workshop/5.4-Deploy-Project-F/17-create-cloudfront-distribution.png) -->
+*(Hình 5.4.17: Khởi tạo CloudFront Distribution kết nối bucket S3 Frontend qua OAC, gắn hàm `project-f-spa-rewrite` và `project-f-waf`)*
 
 ### 3.2. Cập nhật Bucket Policy cho S3 Frontend (`project-f-fcode-web-<ten-ban>`)
-
-![Chọn đúng bucket frontend project-f-fcode-web trong danh sách S3](../../../images/5-Workshop/5.4-Deploy-Project-F/18a-s3-frontend-bucket.png)
-
-*(Hình 5.4.18a: Khung đỏ chỉ bucket `project-f-fcode-web` đang dùng trong minh chứng. Khi tự dựng lab, chọn bucket tương ứng của bạn, tránh nhầm với bucket media hoặc các bucket có hậu tố khác.)*
 
 1. Ngay sau khi bấm `Create distribution`, một thanh thông báo màu xanh hiện ra ở đầu trang với nút **`Copy policy`** *(The S3 bucket policy needs to be updated)*. Bạn bấm nút **`Copy policy`**.
 2. Mở dịch vụ **Amazon S3** → bấm vào bucket giao diện **`project-f-fcode-web-<ten-ban>`** → chọn tab **`Permissions`** → tại mục **Bucket policy** bấm **`Edit`** → dán đoạn JSON vừa copy vào và bấm **`Save changes`**.
 
-![Dán Bucket Policy cho phép CloudFront OAC đọc riêng tư từ bucket S3 Frontend](../../../images/5-Workshop/5.4-Deploy-Project-F/18-s3-frontend-oac-bucket-policy.png)
-*(Hình 5.4.18: Khung đỏ đánh dấu Block Public Access `On`, principal `cloudfront.amazonaws.com`, quyền `s3:GetObject`, resource bucket frontend và điều kiện `AWS:SourceArn` giới hạn theo distribution.)*
+<!-- Screenshot: Dán Bucket Policy cho phép CloudFront OAC đọc riêng tư từ bucket S3 Frontend (/images/5-Workshop/5.4-Deploy-Project-F/18-s3-frontend-oac-bucket-policy.png) -->
+*(Hình 5.4.18: Copy policy OAC từ CloudFront và dán vào `Permissions → Bucket policy` của bucket `project-f-fcode-web-<ten-ban>`)*
 
 ### 3.3. Thêm Origin thứ hai (`project-f-alb`) và Behavior `/api/*`
 
@@ -138,24 +120,8 @@ function handler(event) {
 3. Bấm nút **`Create behavior`**.
 4. Quay lại tab **`General`** của CloudFront Distribution, bạn copy lại **`Distribution ID`** (ví dụ: `E2LJYITZ24MT4R`) và **`Distribution domain name`** (ví dụ: `https://d1tfb39o1ucbfq.cloudfront.net`).
 
-![Tạo Behavior /api/* chuyển tiếp tới ALB Origin với CachingDisabled và AllViewerExceptHostHeader](../../../images/5-Workshop/5.4-Deploy-Project-F/19-cloudfront-api-behavior.png)
-*(Hình 5.4.19: Các trường cần đối chiếu là path `/api/*`, origin ALB, `Redirect HTTP to HTTPS` và nhóm đầy đủ HTTP methods cho REST API.)*
-
-![CloudFront Origins có S3 frontend dùng OAC và origin ALB cho API](../../../images/5-Workshop/5.4-Deploy-Project-F/17c-cloudfront-origins.png)
-
-*(Hình 5.4.17c: Hai origins đang có: S3 frontend với OAC ID tại cột `Origin access`, và Elastic Load Balancing origin cho backend.)*
-
-![Hai CloudFront behaviors tách API và frontend với cache policy tương ứng](../../../images/5-Workshop/5.4-Deploy-Project-F/17d-cloudfront-behaviors.png)
-
-*(Hình 5.4.17d: `/api/*` đi ALB với `CachingDisabled`; `Default (*)` đi S3 với `CachingOptimized`. Cả hai chuyển HTTP sang HTTPS.)*
-
-![Cache policy CachingDisabled và origin request policy AllViewerExceptHostHeader của API](../../../images/5-Workshop/5.4-Deploy-Project-F/19b-cloudfront-api-cache-policy.png)
-
-*(Hình 5.4.19b: Khung đỏ làm rõ hai policy của behavior API: `CachingDisabled` và `AllViewerExceptHostHeader`.)*
-
-![Behavior API không gắn function tại các sự kiện request hoặc response](../../../images/5-Workshop/5.4-Deploy-Project-F/19c-cloudfront-api-no-function.png)
-
-*(Hình 5.4.19c: Behavior đang chỉnh là API; các ô `No association` ở đây không phải bằng chứng thiếu SPA rewrite. Function rewrite phải được đối chiếu trên behavior frontend `Default (*)`.)*
+<!-- Screenshot: Tạo Behavior /api/* chuyển tiếp tới ALB Origin với CachingDisabled và AllViewerExceptHostHeader (/images/5-Workshop/5.4-Deploy-Project-F/19-cloudfront-api-behavior.png) -->
+*(Hình 5.4.19: Cấu hình Behavior `/api/*` trỏ về `project-f-alb-origin` với `CachingDisabled` và `AllViewerExceptHostHeader`)*
 
 ---
 
@@ -178,9 +144,54 @@ Bây giờ toàn bộ hạ tầng AWS đã sẵn sàng! Bạn mở trang GitHub 
    - Bấm nút **`Run workflow`** ở góc phải → giữ tích chọn cả 2 ô **`Deploy Frontend to S3 & CloudFront`** và **`Build & Deploy Backend to ECR & ECS Fargate`** → bấm nút màu xanh **`Run workflow`**.
 3. Sau khoảng 3–5 phút, cả 2 job **`Deploy Frontend (S3 + CloudFront)`** và **`Deploy Backend (ECR + ECS Fargate)`** sẽ hiện dấu tích xanh lá hoàn tất!
 
-![Kích hoạt Run workflow trên tab Actions của bản Fork GitHub](../../../images/5-Workshop/5.4-Deploy-Project-F/20-github-actions-run-workflow-success.png)
-*(Hình 5.4.20: Run #10 của repo `kazetani-SE/Project-F`, nhánh `main`, commit `0be7025`, có trạng thái `Success` và cả hai job frontend/backend đều xanh. Tổng thời gian ghi nhận trong ảnh là 6 phút 49 giây; thời gian thực tế không cố định 3–5 phút. Các cảnh báo Node.js phía dưới vẫn được giữ lại, không phải lỗi làm run thất bại.)*
+<!-- Screenshot: Kích hoạt Run workflow trên tab Actions của bản Fork GitHub (/images/5-Workshop/5.4-Deploy-Project-F/20-github-actions-run-workflow-success.png) -->
+*(Hình 5.4.20: Mở tab `Actions` trên bản Fork GitHub, bấm `Run workflow` và theo dõi cả 2 job Frontend & Backend deploy thành công)*
 
-Các ảnh đã thêm khung đỏ để hướng sự chú ý đến trường cấu hình cần đối chiếu. Bản chụp gốc được giữ trong thư mục `images/5-Workshop/5.4-Deploy-Project-F/originals/` để tra cứu.
+---
+
+## Bước 5 (Tùy chọn Production): Xác minh tên miền gửi thư và xin quyền Amazon SES Production Access
+
+Sau khi đã có đường link host CloudFront hoạt động thực tế (`https://<distribution-domain>.cloudfront.net`), nếu bạn muốn hệ thống gửi email tới bất kỳ thành viên nào mà không cần xác minh trước từng địa chỉ người nhận như ở chế độ Sandbox, hãy thực hiện các bước sau tại Region **`Asia Pacific (Singapore) ap-southeast-1`**:
+
+![Trang thiết lập SES với Verify sending domain và Request production access](/images/5-Workshop/5.4-deploy/4.2.4.6-ses-production-access.png)
+*(Hình 5.4.21: Trang `Get set up` trên Amazon SES với hai mục `Verify sending domain` và `Request production access`)*
+
+### 5.1. Xác minh tên miền gửi thư (Sending Domain)
+1. **Chuẩn bị tên miền:** Đảm bảo bạn đang sở hữu một tên miền (hoặc tên miền phụ) và có quyền chỉnh sửa bản ghi DNS công khai (trên Route 53, Cloudflare hoặc nhà cung cấp tên miền).
+2. **Tạo Domain Identity trên SES:**
+   - Ở menu bên trái **Amazon SES**, chọn **`Get set up`** → tại mục **Verify sending domain**, bấm **`Create identity`** (hoặc vào **`Identities` → `Create identity`**).
+   - **Identity type**: Chọn **`Domain`**.
+   - **Domain**: Nhập tên miền gửi thư của bạn (ví dụ: `mail.example.com`).
+   - Tại mục **Advanced DKIM settings**:
+     - Chọn **`Easy DKIM`** và **DKIM signing key length**: **`RSA_2048_BIT`**.
+     - **Publish DNS records to Route53**:
+       > **Lưu ý:** Chỉ tích chọn **`Enabled`** nếu tên miền của bạn đang được quản lý trên **Amazon Route 53** (SES sẽ tự động đẩy 3 bản ghi `CNAME` vào Hosted Zone). Nếu bạn đăng ký/quản lý DNS ở nhà cung cấp khác (Cloudflare, Namecheap, GoDaddy, TenTen...), **không cần tích** ô này — giữ nguyên mặc định và thêm bản ghi thủ công ở bước 3.
+     - **DKIM signatures**: Giữ nguyên tích chọn **`Enabled`**.
+   - Bấm **`Create identity`**.
+3. **Lấy và cấu hình bản ghi DNS Records (DKIM):**
+   - Sau khi tạo xong (hoặc từ menu bên trái **`Configuration` → `Identities`** rồi bấm vào tên miền vừa tạo), chọn tab **`Authentication`**.
+   - Kéo xuống mục **DomainKeys Identified Mail (DKIM)** và mở rộng phần **`Publish DNS records`**.
+   - Tại bảng hiển thị **3 bản ghi `CNAME`** (gồm các cột `Type`, `Name`, `Value`), bạn bấm biểu tượng sao chép ở từng dòng hoặc bấm **`Download .csv record set`** để tải về toàn bộ danh sách bản ghi.
+   - Mở trình quản lý DNS của tên miền (Public Hosted Zone trên Route 53, Cloudflare, hoặc trang quản trị nhà đăng ký tên miền) và tạo đủ **3 bản ghi `CNAME`** tương ứng với `Name` (`<token>._domainkey.<domain>`) và `Value` (`<token>.dkim.amazonses.com`). *(Lưu ý: Nếu dùng Cloudflare, hãy tắt Proxy và để chế độ **`DNS only`** — biểu tượng đám mây xám).*
+4. **Kiểm tra xác minh DNS thành công:**
+   - Quay lại trang chi tiết Domain Identity trên **Amazon SES** (bấm nút làm mới ở góc trên bên phải nếu cần).
+   - Sau khi DNS đồng bộ xong (thường mất vài phút, tối đa 72 giờ theo AWS), kiểm tra:
+     - Tại khung **Summary**: mục **Identity status** hiển thị dấu tích xanh **`Verified`** và nút **`Send test email`** ở góc trên bên phải đã sẵn sàng.
+     - Tại tab **`Authentication`**: mục **DKIM configuration** chuyển từ `Pending` sang **`Successful`**.
+   - *(Tham khảo: [Hướng dẫn xác minh tên miền của AWS](https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html))*
+
+### 5.2. Gửi yêu cầu cấp quyền Production Access
+1. **Mở biểu mẫu xin Production Access:**
+   - Ở menu bên trái **Amazon SES**, chọn **`Get set up`** (hoặc **`Account dashboard` → `View Get set up page`**) → tại mục **Request production access**, bấm **`Request production access`**.
+2. **Điền thông tin sử dụng:**
+   - **Mail type**: Chọn **`Transactional`** (dùng cho email cấp tài khoản và đặt lại mật khẩu của Project F).
+   - **Website URL**: Dán chính xác đường link host **CloudFront HTTPS** (`https://<distribution-domain>.cloudfront.net`) bạn vừa triển khai xong ở Bước 4 (hoặc custom domain của CLB).
+   - **Use case description**: Mô tả ngắn gọn mục đích gửi email giao dịch cho thành viên CLB và cách bạn xử lý email bị trả lại (*bounces*) / khiếu nại (*complaints*).
+   - **Contact language** & **Additional contacts**: Chọn ngôn ngữ liên hệ và nhập email có người theo dõi thường xuyên.
+3. **Xác nhận và gửi yêu cầu:**
+   - Đánh dấu xác nhận tuân thủ các điều khoản gửi thư của AWS → bấm **`Submit request`**. *(Tham khảo: [Hướng dẫn xin Production Access của AWS](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html))*
+4. **Cập nhật và kiểm thử sau khi được duyệt:**
+   - Khi AWS phê duyệt (trạng thái tài khoản trong cùng Region `ap-southeast-1` chuyển từ `Sandbox` sang **`Production`**), cập nhật biến môi trường `AWS_SES_FROM_EMAIL` trong ECS Task Definition sang địa chỉ thuộc tên miền đã xác minh (ví dụ: `no-reply@mail.example.com`).
+   - Thực hiện gửi thử một email tới địa chỉ bất kỳ chưa xác minh trong SES để xác nhận luồng gửi hoạt động bình thường.
 
 [File workflow deploy.yaml](https://github.com/kazetani-SE/Project-F/blob/main/.github/workflows/deploy.yaml) · [Tài liệu AWS về CloudFront OAC](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)

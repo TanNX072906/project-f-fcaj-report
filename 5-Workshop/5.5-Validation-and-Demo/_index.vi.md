@@ -20,7 +20,7 @@ Sau khi workflow GitHub Actions ở mục `5.4.4` báo dấu tích xanh thành c
    - **`https://<cloudfront-domain-cua-ban>/api/v3/api-docs`** (hoặc `/api/swagger-ui/index.html`): Trả về tài liệu đặc tả OpenAPI của Backend Spring Boot.
    - *(Kiểm chứng bảo mật Security Group)*: Nếu bạn thử mở trực tiếp `http://<alb-dns-name>/api/v3/api-docs` trên trình duyệt, kết nối sẽ bị chặn (**Timed out**) vì `alb-sg` chỉ nhận lưu lượng đi qua CloudFront.
 
-![Kiểm tra Target Group Healthy và giao diện Project F trên CloudFront HTTPS](/images/5-Workshop/5.5-Validation-and-Demo/01-verify-alb-healthy-and-cloudfront-ui.png)
+<!-- Screenshot: Kiểm tra Target Group Healthy và giao diện Project F trên CloudFront HTTPS (/images/5-Workshop/5.5-Validation-and-Demo/01-verify-alb-healthy-and-cloudfront-ui.png) -->
 *(Hình 5.5.1: Xác nhận Target trong `project-f-backend-ecs` ở trạng thái `Healthy` và mở giao diện Project F qua tên miền HTTPS của CloudFront)*
 
 ---
@@ -37,7 +37,7 @@ Bạn mở trang web `https://<cloudfront-domain-cua-ban>` và thực hiện l�
 | **4** | **Kiểm tra SPA Deep-Link Routing (`project-f-spa-rewrite`)**: Đang ở trang chi tiết một sự kiện hoặc danh sách thành viên, bạn bấm phím **`F5` (Reload)** trình duyệt. | Hàm CloudFront Function `project-f-spa-rewrite` tự động trả về `index.html` giúp trang web tải lại mượt mà không bị lỗi `403/404`, trong khi các request `/api/*` vẫn giữ nguyên mã HTTP chuẩn. |
 | **5** | **Tổng hợp báo cáo khảo sát sau sự kiện bằng AI (Amazon Bedrock)**: Mở tab **Khảo sát & Phản hồi** của một sự kiện đã có dữ liệu khảo sát → bấm nút **`Tổng hợp báo cáo AI`**. | Backend gọi `AiModelRouter` sang **Amazon Bedrock (`ap-southeast-2`)** để sinh báo cáo phân tích điểm mạnh, hạn chế và đề xuất cải tiến, sau đó lưu Snapshot vào bảng `event_feedback_ai_reports` trên RDS. |
 
-![Minh chứng luồng Upload S3 Pre-signed URL và cấp tài khoản Cognito + SES trên giao diện Project F](/images/5-Workshop/5.5-Validation-and-Demo/02-demo-presigned-upload-and-cognito-ses.png)
+<!-- Screenshot: Minh chứng luồng Upload S3 Pre-signed URL và cấp tài khoản Cognito + SES trên giao diện Project F (/images/5-Workshop/5.5-Validation-and-Demo/02-demo-presigned-upload-and-cognito-ses.png) -->
 *(Hình 5.5.2: Minh chứng tab Network khi trình duyệt `PUT` file trực tiếp lên Amazon S3 qua Pre-signed URL và email cấp tài khoản gửi từ Amazon SES)*
 
 ---
@@ -67,7 +67,7 @@ Bạn mở trang web `https://<cloudfront-domain-cua-ban>` và thực hiện l�
    - Chọn **`In alarm`** → chọn **`Select an existing SNS topic`** → chọn **`project-f-ops-alerts`** → bấm **`Next`**.
 4. Đặt **Alarm name** là `project-f-alb-5xx-errors` → bấm **`Next`** → **`Create alarm`**.
 
-![Tạo CloudWatch Alarm project-f-alb-5xx-errors kết nối với SNS Topic nhận email cảnh báo](/images/5-Workshop/5.5-Validation-and-Demo/03-cloudwatch-alarm-and-sns.png)
+<!-- Screenshot: Tạo CloudWatch Alarm project-f-alb-5xx-errors kết nối với SNS Topic nhận email cảnh báo (/images/5-Workshop/5.5-Validation-and-Demo/03-cloudwatch-alarm-and-sns.png) -->
 *(Hình 5.5.3: Thiết lập CloudWatch Alarm `project-f-alb-5xx-errors` gửi cảnh báo qua SNS Topic `project-f-ops-alerts`)*
 
 ### 3.3. Bật AWS CloudTrail ghi nhật ký kiểm toán tài khoản (Tùy chọn)

@@ -63,6 +63,18 @@ When the Club President clicks **"Provision Account & Send Email"** on the Web U
 ![Verify sender and recipient Email addresses on Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.5-ses.png)
 *(Figure 5.4.5: Verifying email addresses under `Amazon SES → Verified identities` until the `Verified` status is displayed)*
 
+### Verify a sending domain and request production access
+
+Complete these steps in **Singapore (`ap-southeast-1`)**, where the backend calls Amazon SES.
+
+![SES setup page showing Verify sending domain and Request production access](/images/5-Workshop/5.4-deploy/4.2.4.6-ses-production-access.png)
+
+1. Use a domain whose public DNS you can edit. If you need a domain, register one with a registrar and locate its DNS management page.
+2. In Amazon SES, open **Get set up**. Under **Verify sending domain**, choose **Create identity → Domain**. Enter your domain or sending subdomain, such as `mail.example.com`, select **Easy DKIM**, and choose **Create identity**.
+3. Open the identity and add the three DKIM **CNAME** records provided by SES to the domain's public DNS zone, such as a Route 53 public hosted zone. Wait for the identity to show **Verified** and DKIM to show **Successful**. [AWS guide to verifying domains](https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html)
+4. Go to **Account dashboard → View Get set up page → Request production access**. Select **Transactional** for Project F account emails, enter the actual project website URL and a monitored contact email, and select a contact language. Once you have a process for handling bounces and complaints, accept the AWS acknowledgement and choose **Submit request**. [AWS guide to requesting production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html)
+5. After AWS approves the request, check the account status in the same Region. Set `AWS_SES_FROM_EMAIL` to an address on the verified domain, such as `no-reply@mail.example.com`, and test delivery to an address you control that has not been verified in SES.
+
 ---
 
 ## Step 3: Verify AI Models on Amazon Bedrock (Sydney Region `ap-southeast-2`)

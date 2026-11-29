@@ -45,8 +45,13 @@ Trước khi khởi chạy container Backend trên ECS Fargate ở mục `5.4.3`
    - Ở menu bên trái của User Pool, bạn chọn **`Users`** → bấm nút **`Create user`**.
    - **Invitation message**: Chọn **`Don't send an invitation`**.
    - **Email address**: Nhập **chính xác địa chỉ email** mà bạn vừa cập nhật cho tài khoản `AD000001` ở mục `5.3.2`, và tích chọn **`Mark email address as verified`**.
-   - **Temporary password**: Chọn **`Set a password`** và điền **`Admin32527151`** → bấm **`Create user`**.
-   *(Khi đăng nhập lần đầu trên giao diện Web bằng email này và mật khẩu `Admin32527151`, hệ thống sẽ tự động liên kết `auth_user_id` với vai trò `PRESIDENT` trong `club_members`).*
+   - **Temporary password**: Chọn **`Set a password`** và điền **`Admin@12345`** → bấm **`Create user`**.
+   *(Khi đăng nhập lần đầu trên giao diện Web bằng email này và mật khẩu `Admin@12345`, hệ thống sẽ tự động liên kết `auth_user_id` với vai trò `PRESIDENT` trong `club_members`).*
+
+![Chọn Users và bấm Create user trong Amazon Cognito](/images/5-Workshop/5.4-deploy/4.2.3.5-cognito-users.png)
+![Điền thông tin tạo tài khoản Admin trên Amazon Cognito](/images/5-Workshop/5.4-deploy/4.2.3.6-cognito-create-user.png)
+![Tài khoản Admin đã được tạo thành công trên Amazon Cognito](/images/5-Workshop/5.4-deploy/4.2.3.7-cognito-user-created.png)
+*(Hình 5.4.4b: Tạo tài khoản Admin đầu tiên trên `Amazon Cognito → Users → Create user` với `Email verified: Yes` và trạng thái `Enabled`)*
 
 ---
 
@@ -69,6 +74,8 @@ Khi Chủ nhiệm CLB bấm nút **"Cấp tài khoản & gửi email"** trên gi
 ![Xác minh địa chỉ Email gửi và nhận trên Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.4-ses.png)
 ![Xác minh địa chỉ Email gửi và nhận trên Amazon SES Verified identities](/images/5-Workshop/5.4-deploy/4.2.4.5-ses.png)
 *(Hình 5.4.5: Xác minh địa chỉ email trên `Amazon SES → Verified identities` cho đến khi hiển thị trạng thái `Verified`)*
+
+> **Lưu ý về Production Access:** Để gửi email tới mọi địa chỉ mà không bị giới hạn bởi chế độ Sandbox, bạn cần xác minh tên miền gửi thư và điền **Website URL** thật khi gửi yêu cầu cho AWS. Bước này sẽ được thực hiện ở **mục `5.4.4` (Bước 5)** ngay sau khi bạn cấu hình xong CloudFront và đã có link host truy cập được.
 
 ---
 
