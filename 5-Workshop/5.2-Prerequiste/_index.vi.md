@@ -288,6 +288,29 @@ Nhờ đã **Fork** repo về tài khoản cá nhân ở Bước 3.2, bạn có 
 
 ![Tạo thành công Role ProjectF-GitHubActions-DeployRole và bấm vào để copy ARN](/images/5-Workshop/5.2-Prerequiste/21-iam-role-created.png)
 
+12. **Cập nhật Trust Policy theo `Immutable subject claim` của bản Fork GitHub** *(Bắt buộc với các bản Fork mới trên GitHub)*:
+    - Trên trang GitHub **bản Fork của bạn**, vào **`Settings` → `Actions` → `OIDC`** và bấm nút copy ở ô **`Default subject claim prefix`** (có dạng `repo:<username>@<owner_id>/Project-F@<repo_id>`).
+
+![Copy Default subject claim prefix trong Settings -> Actions -> OIDC trên bản Fork GitHub](/images/5-Workshop/5.2-Prerequiste/21a-github-oidc-subject-claim.png)
+
+    - Quay lại trang chi tiết Role **`ProjectF-GitHubActions-DeployRole`** trên AWS IAM → chọn tab **`Trust relationships`** → bấm **`Edit trust policy`**.
+    - Sửa mục `Condition` sang **`StringLike`** và dán chuỗi vừa copy kèm `:*` ở cuối (nhớ giữ nguyên `Federated` ARN và `aud: sts.amazonaws.com`), rồi bấm **`Update policy`**:
+
+```json
+"Condition": {
+    "StringEquals": {
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+    },
+    "StringLike": {
+        "token.actions.githubusercontent.com:sub": "<DEFAULT_SUBJECT_CLAIM_PREFIX>:*"
+    }
+}
+```
+
+![Mở tab Trust relationships của ProjectF-GitHubActions-DeployRole và bấm Edit trust policy](/images/5-Workshop/5.2-Prerequiste/21b-iam-role-trust-relationships.png)
+
+![Cập nhật Condition sang StringLike với Default subject claim prefix và bấm Update policy](/images/5-Workshop/5.2-Prerequiste/21c-iam-role-edit-trust-policy.png)
+
 ### 5.2. Khai báo Secrets và Variables trên bản Fork GitHub của bạn
 
 Bây giờ bạn mở trang GitHub bản Fork của bạn (`https://github.com/<github-username-cua-ban>/Project-F`) và làm theo các bước sau:
